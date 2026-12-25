@@ -1,6 +1,6 @@
 # Nexter 3D showcase: design
 
-Date: 2026-12-25. Status: approved; revised the same day after the owner reviewed the first prototype. The realistic look is being confirmed with a second prototype before phase 1.
+Date: 2026-12-25. Status: approved; revised the same day after the owner reviewed the first prototype. The owner accepted the realistic look on the second prototype and asked for bathrooms, proper kitchens, boundaries, smoother running and preloaders, which are now part of this design.
 
 Items marked **(call)** are defaults that can still be changed.
 
@@ -29,7 +29,7 @@ Nexter is a static page that shows six made-up houses. It becomes an interactive
 
 ## Anti-goals
 
-- A slow loading screen before any content appears.
+- A blank or frozen screen while something loads, or a loader that hides content that is already there.
 - Scrolling that feels hijacked: the visitor can always scroll on or skip.
 - Six recoloured copies of one house, or six houses in the same kind of setting.
 - Anything that reads as a cartoon or a toy.
@@ -114,12 +114,12 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 
 | House | Slug | Facts | Must be recognisable by | Featured rooms |
 |---|---|---|---|---|
-| Beautiful Family House | `family-house` | USA, 5 rooms, 325 m², $1,200,000 | Two overlapping front gables, dark roof, grey siding, two garage doors, yellow front door | Living, kitchen, main bedroom, child's room, garage |
-| Modern Glass Villa | `glass-villa` | Canada, 6 rooms, 450 m², $2,750,000 | Round plan, stacked circular roofs, full glass ring, wraparound balcony | Lounge, kitchen, dining, bedroom, study |
-| Cozy Country House | `country-house` | UK, 4 rooms, 250 m², $850,000 | Honey-coloured stone gable, slate roof, timber porch, curved gravel drive | Living, kitchen, bedroom, reading room |
-| Large Rustical Villa | `rustical-villa` | Portugal, 6 rooms, 480 m², $1,950,000 | Timber cladding, stone piers, open timber truss, long pool | Great room, kitchen, main bedroom, guest room, pool terrace |
-| Majestic Palace House | `palace-house` | Germany, 18 rooms, 4230 m², $9,500,000 | Yellow façade, corner towers with steep dark roofs, arched windows, hedges | Entrance hall, ballroom, library, dining room, royal bedroom |
-| Modern Family Apartment | `family-apartment` | Italy, 3 rooms, 180 m², $600,000 | White volumes, black frames, glass balcony, pool terrace above the sea | Living, kitchen, bedroom, poolside |
+| Beautiful Family House | `family-house` | USA, 5 rooms, 325 m², $1,200,000 | Two overlapping front gables, dark roof, grey siding, two garage doors, yellow front door | Living, kitchen, main bedroom, bathroom, child's room, garage |
+| Modern Glass Villa | `glass-villa` | Canada, 6 rooms, 450 m², $2,750,000 | Round plan, stacked circular roofs, full glass ring, wraparound balcony | Lounge, kitchen, dining, bedroom, bathroom, study |
+| Cozy Country House | `country-house` | UK, 4 rooms, 250 m², $850,000 | Honey-coloured stone gable, slate roof, timber porch, curved gravel drive | Living, kitchen, reading room, bedroom, bathroom |
+| Large Rustical Villa | `rustical-villa` | Portugal, 6 rooms, 480 m², $1,950,000 | Timber cladding, stone piers, open timber truss, long pool | Great room, kitchen, main bedroom, bathroom, guest room, pool terrace |
+| Majestic Palace House | `palace-house` | Germany, 18 rooms, 4230 m², $9,500,000 | Yellow façade, corner towers with steep dark roofs, arched windows, hedges | Entrance hall, ballroom, kitchen, library, dining room, royal bedroom, bathroom |
+| Modern Family Apartment | `family-apartment` | Italy, 3 rooms, 180 m², $600,000 | White volumes, black frames, glass balcony, pool terrace above the sea | Living, kitchen, bedroom, bathroom, poolside |
 
 **Surroundings.** No two houses share a setting, and not every house has trees around it. The first two are built in the prototype; the rest are proposals. **(call)**
 
@@ -131,6 +131,8 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 | Modern Glass Villa | Lake shore with a jetty and mountains |
 | Large Rustical Villa | Dry hillside with vines, a dirt track and a long pool |
 | Majestic Palace House | Formal gardens, fountain and a gravel avenue |
+
+**Every home has** a kitchen that reads as one (cooker, hood, sink with tap, fridge, tiled wall, things in use on the worktop), at least one bathroom, and a boundary with a gate that suits the place: dry-stone walls in the Cotswolds, rendered walls with timber slats on the Italian coast. The largest houses may have more than one bathroom; one is shown. **(call)**
 
 **Quality bar (call).** The first house sets the standard: recognisable from the drone view without its name, furnished featured rooms, no visible gaps or flickering surfaces, and convincing light at dawn, noon, dusk and night. If scope must shrink, cut in this order: gallery effects, story depth, palace rooms beyond three. Drone and Inside views for all six houses are never cut.
 
@@ -169,8 +171,16 @@ Measured on a production build with a mid-range phone profile:
 - 60 frames per second on a typical laptop and at least 30 on a mid-range phone.
 - The frame-rate figures are goals tested on the owner's own phone at the phase 3 review. The other houses do not start until the first one runs smoothly there. **(call)**
 - Three quality levels, chosen from measured frame rate, adjusting resolution, shadows, effects and vegetation.
+- House geometry is prepared before publishing and shipped as compact files, so the browser only downloads and shows it. No step may freeze the page while the visitor is moving around.
 - Rendering stops when nothing moves, the stage is off screen or the tab is hidden.
 - Images are AVIF/WebP in suitable sizes.
+
+## Preloaders
+
+- **First visit:** a house is drawn line by line as real download progress arrives, with a short text saying what is happening. It fades into the turning globe as soon as the globe is ready, and loading finishes there.
+- **Flying to another home:** a thin progress line under the place name, only if the home is not ready in time.
+- **Rooms:** a small preview appears first and sharpens; the small house drawing shows only while it is still loading.
+- A failed load says so and offers a retry.
 
 ## Assets and credits
 
