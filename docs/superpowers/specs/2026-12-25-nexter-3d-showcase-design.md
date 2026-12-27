@@ -67,7 +67,7 @@ Drone footage of real places. Each house stands in its own landscape at full sca
 
 - **Blueprint opening, realistic result.** Each house first appears as a line drawing on a navy grid, then turns into the finished house from the centre outwards. "Draw it again" replays it.
 - **Outside:** photographed materials, a physical sky, soft contact shadows, and a few scanned trees rather than many simple ones.
-- **Inside:** each room is a path-traced 360° picture, rendered from the same model for day and for dusk. The time slider blends the two. The visitor can look around and zoom, but not walk.
+- **Inside:** each room is a path-traced 360° picture, rendered from the same model for day (curtains open) and for dusk (curtains closed). The time slider blends the two, and the curtains slide across the windows in between. The visitor can look around and zoom, but not walk.
 - **Whole home, roof off** stays live 3D.
 
 - Colours: existing gold `#c69963` and `#b28451`, navy `#101d2c`, off-white `#f9f7f6`.
@@ -100,7 +100,7 @@ A large 3D stage with a tab for each view:
 - **Drone.** The flight ends at one good view of the home and stays there. Nothing turns by itself: automatic movement kept the graphics chip busy and caused stutter. Dragging, pinching or using on-screen buttons moves the view, a short hint says so once, and "Reset view" returns to the start. The camera cannot go underground or through the house, and a neighbouring house fades out when the camera comes too close to it or looks through it.
 - **Inside.** The roof lifts away and a floor selector shows one storey at a time. Choosing a room, from the list or in the scene, moves the camera to a fixed viewpoint where the visitor can look around.
 
-A **time-of-day slider** (dawn to night) works in Drone and Inside. It changes the sun, sky, shadows and window lights.
+A **time-of-day slider** (dawn to night) works in Drone and Inside. It changes the sun, sky, shadows, window lights and curtains.
 
 Below the stage: price, country, rooms, bedrooms, area, description, featured rooms, realtor, favourite button, booking button, and previous/next house.
 
@@ -139,6 +139,8 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 **Every home has** a kitchen that reads as one (cooker, hood, sink with tap, fridge, tiled wall, things in use on the worktop), at least one bathroom, and a boundary with a gate that suits the place: dry-stone walls in the Cotswolds, rendered walls with timber slats on the Italian coast. The largest houses may have more than one bathroom; one is shown. **(call)**
 
 **Doors.** Every bedroom and bathroom has a real door with a frame and handles, standing ajar.
+
+**Windows and curtains.** Every window of a lived-in room, on every floor, has curtains or a blind; garages do not. They are open by day, close as the lamps come on (about 17:45 to 19:15) and open again after sunrise (about 5:45 to 7:00), in the outside, plan and room views alike. They glide when the time jumps, and closed fabric glows softly from outside. Lit windows of neighbouring houses close too. Light may only enter a room through a window the visitor can see in that room.
 
 **Bedrooms.** The number of bedrooms is shown with the other facts wherever a home is listed. Cozy Country House and Modern Family Apartment have one each.
 
