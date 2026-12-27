@@ -232,6 +232,8 @@ Commit rules:
 - Every commit builds, so `git bisect` can locate a fault.
 - Dependency, refactoring and feature changes are separate commits.
 
+**First preview (2026-12-28):** the owner asked to publish the prototype before the full build. It lives in `prototype/` on `main` and is published by Netlify at `nexter-3d.netlify.app`. The original site stays untouched at the root, so GitHub Pages keeps working until the owner retires it.
+
 GitHub Pages publishes the root of `main`, so merging phase 1 would break the live page. Phases 1 to 6 therefore merge into a long-lived `showcase` branch, and `main` keeps the current site until launch. **(call)** This is a deliberate exception to the few-branches rule.
 
 ## Needs the owner's approval at the time
