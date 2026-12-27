@@ -79,7 +79,7 @@ Drone footage of real places. Each house stands in its own landscape at full sca
 
 ### Home (`/`)
 
-1. **Opening.** Headline, one button and a slowly turning globe with a pin for each home. A still picture of the globe shows first, so the page is readable before any 3D loads. The globe can be turned by dragging.
+1. **Opening.** Headline, one button and a slowly turning globe with a pin for each home. A short preloader covers the page until the globe is turning, so nobody sees it stand still and then start. The globe can be turned by dragging.
 2. **Homes.** Every home is a card with its picture, place, facts and price. Pointing at a card shows the home at dusk. Homes that are not built yet appear as line drawings marked "Coming soon". Filters: country (dropdown), minimum rooms (stepper), price (two-handle slider), favourites only (tick box). No matches shows a message and a reset button.
 3. **Why Nexter.** The six existing feature topics, with real copy.
 4. **Story.** Renders of our own houses layered with depth.
@@ -176,7 +176,7 @@ All controls, focus outlines, validation messages, scrollbars, text selection an
 Measured on a production build with a mid-range phone profile:
 
 - Largest Contentful Paint under 2.5 s; layout shift under 0.1.
-- 3D code is not part of the first page load and starts after the main content is shown.
+- The first page needs only the globe: its code and pictures load during the preloader. The files of a home wait until a visitor shows interest in it.
 - JavaScript before 3D: at most 180 KB compressed. 3D code: at most 500 KB compressed. Models and textures for one house are loaded after that, with a budget set in phase 3 from the prototype's figures. Each room picture is 300 to 600 KB and loads only when the room is opened.
 - 60 frames per second on a typical laptop and at least 30 on a mid-range phone.
 - The frame-rate figures are goals tested on the owner's own phone at the phase 3 review. The other houses do not start until the first one runs smoothly there. **(call)**
@@ -188,7 +188,7 @@ Measured on a production build with a mid-range phone profile:
 
 ## Preloaders
 
-- **First page:** no loader; text and pictures are there at once and the live globe fades in over its still picture.
+- **First page:** the house drawing covers the page, with real progress, until the globe runs smoothly. The page then opens as the globe swings into place. On a slow line it opens after 10 to 15 seconds with a still picture of the globe, and the live globe takes over later. If the 3D fails, the page opens with the still picture straight away.
 - **Shared link, or a home chosen before the 3D is ready:** a house is drawn line by line as real download progress arrives, with a short text saying what is happening.
 - **Flying to another home:** a thin progress line under the place name, only if the home is not ready in time.
 - **Rooms:** a small preview appears first and sharpens; the small house drawing shows only while it is still loading.
