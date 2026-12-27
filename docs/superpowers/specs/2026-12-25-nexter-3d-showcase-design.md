@@ -142,7 +142,7 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 
 **Bedrooms.** The number of bedrooms is shown with the other facts wherever a home is listed. Cozy Country House and Modern Family Apartment have one each.
 
-**Neighbours.** No home stands alone. Neighbouring houses use the same materials and care as the home, with real windows, chimneys, gardens and walls, but are never entered. They stand along the same road as the home. Dry-stone walls are about 1.35 m high, and a pool is always screened so that nobody outside can look in.
+**Neighbours.** No home stands alone. Neighbouring houses use the same materials and care as the home, with real windows, chimneys, gardens and walls, but are never entered. They stand along the same road as the home. Dry-stone walls are about 1.35 m high and the rendered Italian walls about 2.45 m. A pool is always screened: closed boards to 2.7 m, a tall hedge toward the nearest neighbour, frosted glass on the open side, and no neighbour's window facing it. A script checks the sight lines from the road, the neighbours' windows and the open side.
 
 **Quality bar (call).** The first house sets the standard: recognisable from the drone view without its name, furnished featured rooms, no visible gaps or flickering surfaces, and convincing light at dawn, noon, dusk and night. If scope must shrink, cut in this order: gallery effects, story depth, palace rooms beyond three. Drone and Inside views for all six houses are never cut.
 
