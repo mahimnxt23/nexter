@@ -91,7 +91,7 @@ The BBC, Forbes, TechCrunch and Business Insider logos are removed.
 
 ### Flight to a home
 
-Choosing a card or a pin starts the flight: the page fades, the globe turns and drops through the clouds, and the home is drawn as a blueprint before it becomes real. Later flights are faster, and a home already seen in the same visit skips the drawing. A skip button is always there. "All homes" and the browser's Back button return to the same place in the list. A shared link to a home opens that home without the globe.
+Choosing a card or a pin starts the flight: the page fades, the globe turns and drops through the clouds, and the home is drawn as a blueprint before it becomes real. Later flights are faster, and a home already seen in the same visit skips the drawing. A skip button is always there. "All homes" and the browser's Back button play the arrival in reverse: the house turns back into its drawing, the camera rises through the clouds, the globe draws away, and the first page fades in at the top as the globe settles. This can be skipped too. From inside a room, the picture first fades to the outside view. A shared link to a home opens that home without the globe.
 
 ### House (`/homes/<slug>`)
 
