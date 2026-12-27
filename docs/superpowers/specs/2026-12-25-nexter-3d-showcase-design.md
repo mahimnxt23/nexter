@@ -172,6 +172,7 @@ Measured on a production build with a mid-range phone profile:
 - The frame-rate figures are goals tested on the owner's own phone at the phase 3 review. The other houses do not start until the first one runs smoothly there. **(call)**
 - Three quality levels, chosen from measured frame rate, adjusting resolution, shadows, effects and vegetation.
 - House geometry is prepared before publishing and shipped as compact files, so the browser only downloads and shows it. No step may freeze the page while the visitor is moving around.
+- No file the page loads may use an ending or type that download managers grab, such as `.bin`, `.gz`, `.zip`, `.mp3` or `.mp4`. Internet Download Manager took the prototype's `.bin` house files, and the page could not start. House files use their own `.home` ending and content type, also set on Netlify, and a check in the build rejects the known endings.
 - Rendering stops when nothing moves, the stage is off screen or the tab is hidden.
 - Images are AVIF/WebP in suitable sizes.
 
