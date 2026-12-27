@@ -1,0 +1,6 @@
+node_modules
+dist
+# Large working files: raw models, renders and Blender
+_work
+tools/macro.*
+!package-lock.json

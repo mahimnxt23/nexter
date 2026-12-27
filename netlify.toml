@@ -1,0 +1,56 @@
+[build]
+  base = "prototype"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Each home has its own address; files such as /homes/country.home still win
+[[redirects]]
+  from = "/homes/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 404
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Names carry a hash, so these never change
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/tex/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/models/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/earth/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/type/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Own type, so download managers do not grab the house files
+[[headers]]
+  for = "/homes/*.home"
+  [headers.values]
+    Content-Type = "application/x-nexter-home"
