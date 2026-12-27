@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/icon.svg" type="image/svg+xml"><title>Nexter, homes you can fly to</title>
+<meta name="description" content="Pick a home on the globe, fly down to it, look around from the air and step inside. An interactive 3D showcase of made-up houses."><meta name="theme-color" content="#101d2c">
+<meta property="og:type" content="website"><meta property="og:title" content="Nexter, homes you can fly to"><meta property="og:description" content="Pick a home on the globe, fly down to it, look around from the air and step inside."><meta property="og:url" content="https://nexter-3d.netlify.app/"><meta property="og:image" content="https://nexter-3d.netlify.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/type/josefin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/type/nunito.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"></head>
+<body class="landing covered"><script>if (/^\/homes\/./.test(location.pathname)) document.body.className = '';</script>
+<canvas id="stage" aria-label="3D model of the Cozy Country House"></canvas>
+<div class="intro" id="intro" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div class="intro__in">
+<svg class="draw" viewBox="0 0 240 152" aria-hidden="true"><g pathLength="1"><path pathLength="1" style="--a:0" d="M6 132H234"/><path pathLength="1" style="--a:.06" d="M28 132V78"/><path pathLength="1" style="--a:.1" d="M96 132V78"/><path pathLength="1" style="--a:.14" d="M214 132V76"/><path pathLength="1" style="--a:.24" d="M20 85L62 30L104 85"/><path pathLength="1" style="--a:.34" d="M80 53L92 36H200L222 76H97"/><path pathLength="1" style="--a:.44" d="M172 36V16H190V36M169 16H193"/><path pathLength="1" style="--a:.5" d="M136 132V96H158V132"/><path pathLength="1" style="--a:.56" d="M46 120V94H78V120ZM62 94V120M46 107H78"/><path pathLength="1" style="--a:.62" d="M110 114V94H126V114ZM118 94V114"/><path pathLength="1" style="--a:.66" d="M172 114V94H202V114ZM187 94V114"/><path pathLength="1" style="--a:.7" d="M55 72V60H69V72Z"/><path class="dim" pathLength="1" style="--a:.72" d="M28 145H214M28 141V149M214 141V149"/></g></svg>
+<h2></h2><p class="load"><span class="say">Unrolling the map</span><b class="pct">0%</b></p></div></div>
+<p class="place" id="place" aria-live="polite"></p><div class="beacon" id="beacon" hidden></div><div class="mini mini--place" id="placeLoad" role="progressbar" aria-label="Loading the next home" aria-valuemin="0" aria-valuemax="100" hidden><p class="load"><span class="say"></span><b class="pct"></b></p></div><div class="mini mini--room" id="roomLoad" role="progressbar" aria-label="Loading the room" aria-valuemin="0" aria-valuemax="100" hidden><p class="load"><span class="say"></span><b class="pct"></b></p></div><button class="link skip" id="skip" hidden>Skip the flight</button>
+<p class="note" id="roomNote" hidden>Drag to look around, scroll to zoom</p>
+<main class="land" id="land">
+  <section class="hero" id="hero"><div class="still" aria-hidden="true"></div><nav id="pins" aria-label="Homes on the globe"></nav>
+    <div class="hero__in"><h1>Find a home anywhere on the map</h1><p>Pick one and fly down to it. Look around it from the air, then step inside.</p><button class="btn" id="seeHomes">See the homes</button></div></section>
+  <section class="homes" id="homes"><p class="sorry" id="sorry" tabindex="-1" role="alert" hidden>The 3D view did not start in this browser. <button class="link" id="reload">Reload the page</button></p>
+    <h2>Two homes are open to visit</h2><ul class="open-list" id="openHomes"></ul>
+    <h2>Four are still on the drawing board</h2><ul class="soon-list" id="soonHomes"></ul>
+    <footer>Portfolio project. All homes are fictional. Earth pictures by NASA, materials and furniture from Poly Haven.</footer></section>
+</main>
+<header class="top">
+  <a class="brand" href="/" id="brand" aria-label="Nexter, all homes"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M5 33V14L20 3l15 11v19M5 14l30 19" /></svg><span>nexter</span></a>
+  <div class="top__right">
+    <button class="btn btn--line" id="allHomes" hidden>All homes</button>
+    <button class="btn" id="openFind">Find a home</button>
+  </div>
+</header>
+<aside class="rooms" id="rooms" hidden><h2>Step inside</h2><div id="roomList"></div></aside>
+<section class="plate" aria-label="Home">
+  <div class="plate__title"><h1 id="hName" tabindex="-1"></h1><p id="hBlurb"></p></div>
+  <dl><div><dt>Country</dt><dd id="hCountry"></dd></div><div><dt>Rooms</dt><dd id="hRooms"></dd></div><div><dt>Bedrooms</dt><dd id="hBeds"></dd></div><div><dt>Area</dt><dd id="hArea"></dd></div><div><dt>Price</dt><dd id="hPrice"></dd></div></dl>
+  <div class="plate__ctl"><div class="seg" role="radiogroup" aria-label="View" id="views"></div><button class="link" id="resume" hidden>Reset view</button><button class="link" id="replay">Draw it again</button></div>
+  <div class="time"><span id="timeLabel">Time of day</span><div class="slider" id="time"></div><output id="clock"></output></div>
+</section>
+<div class="drawer" id="find" role="dialog" aria-label="Find a home" aria-modal="false" hidden>
+  <div class="drawer__head"><h2>Find a home</h2><button class="x" id="closeFind" aria-label="Close"><i></i></button></div>
+  <div class="field"><span id="cLabel">Country</span><div class="select" id="country"></div></div>
+  <div class="field"><span id="pLabel">Price</span><div class="slider" id="price"></div><output id="priceOut"></output></div>
+  <div class="field field--row"><span>Rooms, at least</span><div class="stepper" id="roomsMin"></div></div>
+  <button class="check" role="checkbox" aria-checked="false" id="fav"><i><svg viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg></i>Favourites only</button>
+  <p class="count" id="count" aria-live="polite"></p><ul id="results"></ul>
+</div>
+<script type="module" src="/landing.js"></script></body></html>
