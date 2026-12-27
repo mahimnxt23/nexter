@@ -79,8 +79,8 @@ Drone footage of real places. Each house stands in its own landscape at full sca
 
 ### Home (`/`)
 
-1. **Opening.** A globe turns, the camera drops through the clouds to the Cotswolds, and the Cozy Country House is drawn as a blueprint and becomes real. The headline and main button are readable immediately, before any 3D loads. It plays once per visit and can be skipped.
-2. **Homes.** All six houses are pins on the globe; choosing one flies there. Filters: country (dropdown), minimum rooms (stepper), price (two-handle slider), favourites only (tick box). Matching pins stay lit; others dim. The same results are always listed as normal cards with links. No matches shows a message and a reset button.
+1. **Opening.** Headline, one button and a slowly turning globe with a pin for each home. A still picture of the globe shows first, so the page is readable before any 3D loads. The globe can be turned by dragging.
+2. **Homes.** Every home is a card with its picture, place, facts and price. Pointing at a card shows the home at dusk. Homes that are not built yet appear as line drawings marked "Coming soon". Filters: country (dropdown), minimum rooms (stepper), price (two-handle slider), favourites only (tick box). No matches shows a message and a reset button.
 3. **Why Nexter.** The six existing feature topics, with real copy.
 4. **Story.** Renders of our own houses layered with depth.
 5. **Realtors.** The three existing names with illustrated portraits; each is assigned two houses.
@@ -88,6 +88,10 @@ Drone footage of real places. Each house stands in its own landscape at full sca
 7. **Footer.** Navigation, plus "Portfolio project. All properties and people are fictional."
 
 The BBC, Forbes, TechCrunch and Business Insider logos are removed.
+
+### Flight to a home
+
+Choosing a card or a pin starts the flight: the page fades, the globe turns and drops through the clouds, and the home is drawn as a blueprint before it becomes real. Later flights are faster, and a home already seen in the same visit skips the drawing. A skip button is always there. "All homes" and the browser's Back button return to the same place in the list. A shared link to a home opens that home without the globe.
 
 ### House (`/homes/<slug>`)
 
@@ -178,7 +182,8 @@ Measured on a production build with a mid-range phone profile:
 
 ## Preloaders
 
-- **First visit:** a house is drawn line by line as real download progress arrives, with a short text saying what is happening. It fades into the turning globe as soon as the globe is ready, and loading finishes there.
+- **First page:** no loader; text and pictures are there at once and the live globe fades in over its still picture.
+- **Shared link, or a home chosen before the 3D is ready:** a house is drawn line by line as real download progress arrives, with a short text saying what is happening.
 - **Flying to another home:** a thin progress line under the place name, only if the home is not ready in time.
 - **Rooms:** a small preview appears first and sharpens; the small house drawing shows only while it is still loading.
 - A failed load says so and offers a retry.
