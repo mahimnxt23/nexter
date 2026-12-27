@@ -91,7 +91,7 @@ The BBC, Forbes, TechCrunch and Business Insider logos are removed.
 
 ### Flight to a home
 
-Choosing a card or a pin starts the flight: the page fades, the globe turns and drops through the clouds, and the home is drawn as a blueprint before it becomes real. Later flights are faster, and a home already seen in the same visit skips the drawing. A skip button is always there. "All homes" and the browser's Back button play the arrival in reverse: the house turns back into its drawing, the camera rises through the clouds, the globe draws away, and the first page fades in at the top as the globe settles. This can be skipped too. From inside a room, the picture first fades to the outside view. A shared link to a home opens that home without the globe.
+Choosing a card or a pin starts the flight: the page fades, the globe turns and drops through the clouds, and the home is drawn as a blueprint before it becomes real. Later flights are faster, and a home already seen in the same visit skips the drawing. A skip button is always there. "All homes" and the browser's Back button play the arrival in reverse: the house turns back into its drawing (only if it was drawn on the way in), the camera rises through the clouds, the globe draws away, and the first page fades in at the top as the globe settles. This can be skipped too. From inside a room, the picture first fades to the outside view. A shared link to a home opens that home without the globe.
 
 ### House (`/homes/<slug>`)
 
@@ -190,7 +190,7 @@ Measured on a production build with a mid-range phone profile:
 
 - **First page:** the house drawing covers the page, with real progress, until the globe runs smoothly. The page then opens as the globe swings into place. On a slow line it opens after 10 to 15 seconds with a still picture of the globe, and the live globe takes over later. If the 3D fails, the page opens with the still picture straight away.
 - **Shared link, or a home chosen before the 3D is ready:** a house is drawn line by line as real download progress arrives, with a short text saying what is happening.
-- **Flying to another home:** a thin progress line under the place name, only if the home is not ready in time.
+- **Flying to a home:** nothing heavy runs while the globe moves; only files arrive. If the home is not ready when the globe has turned to it, the globe stands still with a pulsing ring and a thin progress line while the home is prepared, then the dive starts.
 - **Rooms:** a small preview appears first and sharpens; the small house drawing shows only while it is still loading.
 - A failed load says so and offers a retry.
 
