@@ -1,6 +1,6 @@
 # Nexter 3D showcase: design
 
-Date: 2026-12-25. Status: approved; revised the same day after the owner reviewed the first prototype. The owner accepted the realistic look on the second prototype and asked for bathrooms, proper kitchens, boundaries, smoother running and preloaders, which are now part of this design.
+Date: 2026-12-25. Status: approved; revised the same day after the owner reviewed the first prototype, and on 2026-12-27 (steady view, bedrooms, doors, neighbours, privacy). The owner accepted the realistic look on the second prototype and asked for bathrooms, proper kitchens, boundaries, smoother running and preloaders, which are now part of this design.
 
 Items marked **(call)** are defaults that can still be changed.
 
@@ -97,12 +97,12 @@ Choosing a card or a pin starts the flight: the page fades, the globe turns and 
 
 A large 3D stage with a tab for each view:
 
-- **Drone.** An automatic loop of 20 to 30 seconds. Dragging, pinching or using on-screen buttons takes control; a "Resume flight" button returns to the loop. The camera cannot go underground or through the house.
+- **Drone.** The flight ends at one good view of the home and stays there. Nothing turns by itself: automatic movement kept the graphics chip busy and caused stutter. Dragging, pinching or using on-screen buttons moves the view, a short hint says so once, and "Reset view" returns to the start. The camera cannot go underground or through the house, and a neighbouring house fades out when the camera comes too close to it or looks through it.
 - **Inside.** The roof lifts away and a floor selector shows one storey at a time. Choosing a room, from the list or in the scene, moves the camera to a fixed viewpoint where the visitor can look around.
 
 A **time-of-day slider** (dawn to night) works in Drone and Inside. It changes the sun, sky, shadows and window lights.
 
-Below the stage: price, country, rooms, area, description, featured rooms, realtor, favourite button, booking button, and previous/next house.
+Below the stage: price, country, rooms, bedrooms, area, description, featured rooms, realtor, favourite button, booking button, and previous/next house.
 
 ### Book a viewing
 
@@ -129,14 +129,20 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 
 | House | Setting |
 |---|---|
-| Cozy Country House | Rolling fields, a lane, dry-stone walls, a few trees |
-| Modern Family Apartment | Coast road with pavements and parked cars, pool, sea, hillside village |
+| Cozy Country House | Edge of a village: a lane, nine stone neighbours, a church, dry-stone walls, fields beyond |
+| Modern Family Apartment | Coast road with pavements, parked cars and neighbours in the same row, screened pool, sea |
 | Beautiful Family House | Suburban street with neighbours, driveways and a basketball hoop |
 | Modern Glass Villa | Lake shore with a jetty and mountains |
 | Large Rustical Villa | Dry hillside with vines, a dirt track and a long pool |
 | Majestic Palace House | Formal gardens, fountain and a gravel avenue |
 
 **Every home has** a kitchen that reads as one (cooker, hood, sink with tap, fridge, tiled wall, things in use on the worktop), at least one bathroom, and a boundary with a gate that suits the place: dry-stone walls in the Cotswolds, rendered walls with timber slats on the Italian coast. The largest houses may have more than one bathroom; one is shown. **(call)**
+
+**Doors.** Every bedroom and bathroom has a real door with a frame and handles, standing ajar.
+
+**Bedrooms.** The number of bedrooms is shown with the other facts wherever a home is listed. Cozy Country House and Modern Family Apartment have one each.
+
+**Neighbours.** No home stands alone. Neighbouring houses use the same materials and care as the home, with real windows, chimneys, gardens and walls, but are never entered. They stand along the same road as the home. Dry-stone walls are about 1.35 m high, and a pool is always screened so that nobody outside can look in.
 
 **Quality bar (call).** The first house sets the standard: recognisable from the drone view without its name, furnished featured rooms, no visible gaps or flickering surfaces, and convincing light at dawn, noon, dusk and night. If scope must shrink, cut in this order: gallery effects, story depth, palace rooms beyond three. Drone and Inside views for all six houses are never cut.
 
@@ -177,7 +183,7 @@ Measured on a production build with a mid-range phone profile:
 - Three quality levels, chosen from measured frame rate, adjusting resolution, shadows, effects and vegetation.
 - House geometry is prepared before publishing and shipped as compact files, so the browser only downloads and shows it. No step may freeze the page while the visitor is moving around.
 - No file the page loads may use an ending or type that download managers grab, such as `.bin`, `.gz`, `.zip`, `.mp3` or `.mp4`. Internet Download Manager took the prototype's `.bin` house files, and the page could not start. House files use their own `.home` ending and content type, also set on Netlify, and a check in the build rejects the known endings.
-- Rendering stops when nothing moves, the stage is off screen or the tab is hidden.
+- Rendering stops when nothing moves (moving water is redrawn at a low rate), the stage is off screen or the tab is hidden.
 - Images are AVIF/WebP in suitable sizes.
 
 ## Preloaders
