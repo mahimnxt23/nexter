@@ -54,7 +54,7 @@ The houses are described in code (`country.js` and `italy.js`) and packed into c
 |---|---|
 | `prototype/` | The 3D site, which is what Netlify publishes |
 | `docs/` | The design document and the pictures above |
-| `index.html`, `css/`, `sass/`, `img/` | The original static version of Nexter, still on [GitHub Pages](https://mahimnxt23.github.io/nexter/) |
+| `index.html`, `css/`, `sass/`, `img/` | The original static version of Nexter, kept for reference |
 
 ## Credits
 
