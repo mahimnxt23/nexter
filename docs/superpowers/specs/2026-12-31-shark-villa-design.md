@@ -14,7 +14,7 @@ The idea came from a short video of a beach villa with a shark channel around it
 - **Basement:** an underwater lounge with a large window into the channel. A glass tunnel leads from the lounge through the water to stairs that come up by the beach.
 - **Ground floor:** living room facing the channel and the sea, kitchen, bathroom. **Upstairs:** three bedrooms and private bathrooms.
 - **Outside:** a bridge to the front door, a safety rail along the channel, steel grates where the channel meets the sea, a beach terrace, palms, and neighbours along the shore.
-- **In the water:** two sandbar sharks (a species public aquariums keep, and one that never stops swimming) and small fish. They can be seen from the air, the living room, the lounge and the tunnel.
+- **In the water:** two sandbar sharks (a species public aquariums keep, and one that never stops swimming) and small fish. They can be seen from the air, the terrace, the lounge and the tunnel.
 - At night the channel is lit from below the waterline.
 
 ## Not included
@@ -41,9 +41,15 @@ Added after the owner saw the first test (2026-12-31).
 2. **A video or still picture of the water.** Cheap, but it repeats and the shark never reacts to where the visitor looks.
 3. **A rendered 360 degree picture of the room, with a live sea behind its glass.** Chosen. The room keeps the quality of the other homes, the glass keeps its real reflections, and the water, light and animals move.
 
+## As built
+
+- Hidden Shark Villa, Bodrum coast: 520 m², three bedrooms, $9,800,000. Seven rooms can be entered: glass tunnel, underwater lounge, living room, kitchen, main bedroom, main bathroom and terrace. An eighth view swims beside a shark.
+- The tunnel and lounge follow the approach chosen above. On the terrace, the living water of the 3D model shows through the picture.
+- Lamps below the waterline light the channel at night.
+
 ## Order of work
 
-1. A test of the tunnel and the shark only. **The owner judges it before anything else is built.** Its page is separate and not part of the published site.
+1. A test of the tunnel and the shark only. **The owner judges it before anything else is built.** Its page was separate, and was removed once the house contained the tunnel.
 2. House, plan and surroundings.
 3. Channel seen from the air and through the living room; night lighting.
 4. Room pictures, first-page card and globe pin, documentation, checks, then publishing with the owner's yes.
