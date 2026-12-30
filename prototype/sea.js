@@ -3,24 +3,13 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 // A living sea for rooms that look into water: light patterns, surface seen from below, a sandbar shark and small fish. All of it runs from one clock
 export const LEVEL = 5.4; // height of the water above the channel floor, in metres
 const SUN = new THREE.Vector3(.3, -1, -.2).normalize();
-export const U = { t: { value: 0 }, cau: { value: null }, sunD: { value: SUN }, eye: { value: new THREE.Vector3() }, sa: { value: [new THREE.Vector3(), new THREE.Vector3()] }, sb: { value: [new THREE.Vector3(), new THREE.Vector3()] }, far: { value: 0 }, grit: { value: null } };
+export const U = { t: { value: 0 }, cau: { value: null }, sunD: { value: SUN }, eye: { value: new THREE.Vector3() }, sa: { value: [new THREE.Vector3(), new THREE.Vector3()] }, sb: { value: [new THREE.Vector3(), new THREE.Vector3()] }, far: { value: 0 }, grit: { value: null }, night: { value: 0 }, lit: { value: 1 } };
 
-const NOISE = `
+export const NOISE = `
 float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
 const mat3 TURN=mat3(.36,.48,-.80,-.80,.60,0.,.48,.64,.60);
 float f3(vec3 p){p=TURN*p;float a=n3(p)*.55;p=TURN*p*2.07+3.1;a+=n3(p)*.29;p=TURN*p*2.07+4.6;return a+n3(p)*.16;}`;
-export const WATER = `
-uniform float t,far;uniform sampler2D cau,grit;uniform vec3 sunD,eye,sa[2],sb[2];const float H=${LEVEL.toFixed(2)};
-vec3 haze(vec3 d){float u=d.y;vec3 c=mix(vec3(.004,.050,.068),vec3(.010,.140,.175),smoothstep(-.8,.05,u));return mix(c,vec3(.045,.36,.42),pow(max(u,0.),1.3));}
-float caus(vec3 p){vec2 q=(p-sunD*((H-p.y)/-sunD.y)).xz;return texture2D(cau,q/3.4).r;}
-float shade1(vec3 p,vec3 A,vec3 B){vec3 a=A+sunD*((p.y-A.y)/sunD.y),b=B+sunD*((p.y-B.y)/sunD.y);vec2 ab=b.xz-a.xz,ap=p.xz-a.xz;float k=clamp(dot(ap,ab)/dot(ab,ab),0.,1.),d=length(ap-ab*k),w=.19*sin(3.14159*min(1.,.12+k*.9))+.02,dep=max(0.,mix(A.y,B.y,k)-p.y);return 1.-.62*smoothstep(w+.05+.05*dep,w*.4-.03*dep,d)*step(.05,dep);}
-float shade(vec3 p){return shade1(p,sa[0],sb[0])*shade1(p,sa[1],sb[1]);}
-vec3 lightAt(vec3 p,vec3 n,float self){float dep=max(0.,H-p.y);vec3 att=exp(-dep*vec3(.24,.05,.045));float s=max(dot(n,-sunD),0.),sh=self>.5?1.:shade(p);
- vec3 sun=vec3(1.,.97,.88)*att*s*(.30+2.3*caus(p))*sh;vec3 amb=mix(vec3(.03,.13,.14),vec3(.24,.62,.64),pow(max(n.y*.5+.5,0.),1.4))*mix(.75,1.,sh);return sun*1.75+amb*.78*exp(-dep*.06);}
-vec3 through(vec3 c,vec3 p){vec3 d=p-eye;float l=length(d);d/=max(l,1e-4);return c*exp(-l*vec3(.17,.060,.052))+haze(d)*(1.-exp(-l*vec3(.11,.075,.072)));}
-`;
-
 // ---------- The loop
 // The channel is a closed loop round the house: two pairs of straight sides joined by round corners. d runs along its middle from the tunnel (0), side is metres to the right (away from the house)
 export const LOOP = { ax: 7, az: 5, r: 9, half: 4.5 }; const { ax: AX, az: AZ, r: CR } = LOOP, Q1 = Math.PI / 2 * CR, HALF = 2 * AX + 2 * AZ + 2 * Q1; export const ROUND = HALF * 2;
@@ -31,6 +20,32 @@ export function ring(d, side = 0, p = new THREE.Vector3(), t = new THREE.Vector3
 }
 const RING = `void ring(float d,float side,out vec3 p,out vec3 t){const float X=${AX.toFixed(1)},Z=${AZ.toFixed(1)},R=${CR.toFixed(1)},Q=${Q1.toFixed(5)},F=${HALF.toFixed(5)};d=mod(d+X,F*2.);float f=d>=F?-1.:1.;d=mod(d,F);vec2 q,u;if(d<2.*X){q=vec2(d-X,Z+R);u=vec2(1.,0.);}else if(d<2.*X+Q){float a=(d-2.*X)/R;u=vec2(cos(a),-sin(a));q=vec2(X-R*u.y,Z+R*u.x);}else if(d<2.*X+Q+2.*Z){q=vec2(X+R,Z-(d-2.*X-Q));u=vec2(0.,-1.);}else{float a=(d-2.*X-Q-2.*Z)/R;u=vec2(-sin(a),-cos(a));q=vec2(X-R*u.y,-Z+R*u.x);}u*=f;q*=f;t=vec3(u.x,0.,u.y);p=vec3(q.x-u.y*side,0.,q.y+u.x*side-Z-R);}`;
 
+// Lamps stand in both walls of the channel, LAMPS on each side
+const LAMPS = 14, ALONG = `float alongOf(vec2 p){const float X=${AX.toFixed(1)},Z=${AZ.toFixed(1)},R=${CR.toFixed(1)},Q=${Q1.toFixed(5)};vec2 q=p+vec2(0.,Z+R),a=abs(q);if(a.x<=X)return q.y>0.?q.x:2.*X+2.*Q+2.*Z-q.x;if(a.y<=Z)return q.x>0.?X+Q+(Z-q.y):-X-Q-(Z-q.y);vec2 e=vec2(a.x-X,a.y-Z);float g=atan(e.x,e.y)*R;if(q.y>0.)return q.x>0.?X+g:-X-g;float m=X+2.*Q+2.*Z-g;return q.x>0.?m:-m;}`;
+export const WATER = `
+uniform float t,far,night,lit;uniform sampler2D cau,grit;uniform vec3 sunD,eye,sa[2],sb[2];const float H=${LEVEL.toFixed(2)};
+${RING}
+${ALONG}
+vec3 haze(vec3 d){float u=d.y;vec3 c=mix(vec3(.004,.050,.068),vec3(.010,.140,.175),smoothstep(-.8,.05,u));c=mix(c,vec3(.045,.36,.42),pow(max(u,0.),1.3));return mix(c,vec3(.002,.030,.045)*(1.+.8*max(-u,0.)),night);}
+float caus(vec3 p){vec2 q=(p-sunD*((H-p.y)/-sunD.y)).xz;return texture2D(cau,q/3.4).r;}
+float shade1(vec3 p,vec3 A,vec3 B){vec3 a=A+sunD*((p.y-A.y)/sunD.y),b=B+sunD*((p.y-B.y)/sunD.y);vec2 ab=b.xz-a.xz,ap=p.xz-a.xz;float k=clamp(dot(ap,ab)/dot(ab,ab),0.,1.),d=length(ap-ab*k),w=.19*sin(3.14159*min(1.,.12+k*.9))+.02,dep=max(0.,mix(A.y,B.y,k)-p.y);return 1.-.62*smoothstep(w+.05+.05*dep,w*.4-.03*dep,d)*step(.05,dep);}
+float shade(vec3 p){return shade1(p,sa[0],sb[0])*shade1(p,sa[1],sb[1]);}
+vec3 lamps(vec3 p,vec3 n){if(night<.01||lit<.5)return vec3(0.);float k=${(ROUND/LAMPS).toFixed(4)},i=floor(alongOf(p.xz)/k+.5)*k;vec3 s=vec3(0.),q,u;for(float j=-1.;j<=1.;j+=2.){ring(i,j*4.25,q,u);q.y=2.5;vec3 L=q-p;float r=length(L),w=1.-min(1.,r/7.);s+=vec3(.42,.92,1.)*exp(-r*vec3(.32,.08,.06))*w*w*(.35+.65*max(dot(n,L/r),0.))*5.5/(1.+r*r*.8);}return s*night;}
+vec3 lightAt(vec3 p,vec3 n,float self){float dep=max(0.,H-p.y);vec3 att=exp(-dep*vec3(.24,.05,.045));float s=max(dot(n,-sunD),0.),sh=self>.5?1.:shade(p);
+ vec3 sun=vec3(1.,.97,.88)*att*s*(.30+2.3*caus(p))*sh;vec3 amb=mix(vec3(.03,.13,.14),vec3(.24,.62,.64),pow(max(n.y*.5+.5,0.),1.4))*mix(.75,1.,sh);return (sun*1.75+amb*.78*exp(-dep*.06))*mix(1.,.025,night)+lamps(p,n);}
+float dryOf(vec3 d){return eye.z<-4.55?(-4.5-eye.z)/max(d.z,.02):0.;} // metres of dry room before the water starts, seen from the lounge
+vec3 through(vec3 c,vec3 p){vec3 d=p-eye;float l=length(d);d/=max(l,1e-4);l=max(0.,l-dryOf(d));return c*exp(-l*vec3(.17,.060,.052))+haze(d)*(1.-exp(-l*vec3(.11,.075,.072)));}
+`;
+
+// Things under water as they look from the air: lit through the surface, tinted by the water on the way down and up again, and a little closer than they are
+export const ABOVE = `
+#ifdef ABOVE
+uniform float rvR;uniform vec3 rvC,sunT,sunC,skyC;
+vec3 over(vec3 c,vec3 N,vec3 p,float self){vec3 at=p+vec3(0.,-6.,14.),V=normalize(cameraPosition-at);if(distance(at,rvC)>rvR)discard;float dep=max(0.,H-p.y),path=dep/max(V.y*.55+.45,.3);const vec3 A=vec3(.21,.036,.028);
+ vec3 L=normalize(mix(sunT,vec3(0.,1.,0.),step(.001,dep)*.55));vec3 l=(sunC*max(dot(N,L),0.)*mix(1.,.42+1.5*caus(p),step(.05,dep))*(self>.5?1.:shade(p))+skyC*(.55+.45*N.y))*exp(-dep*A)+lamps(p,N)*.9;
+ return c*l*exp(-path*A)+(vec3(.008,.25,.34)*(sunC*max(sunT.y,0.)*.30+skyC*.75)+vec3(.02,.30,.36)*night*.16)*(1.-exp(-path*vec3(.115,.070,.062)));}
+#endif
+`;
 // ---------- Light patterns: a tile of wandering bright lines, drawn once per frame and used by everything under water
 export function caustics() {
   const rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, format: THREE.RedFormat, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false });
@@ -59,7 +74,8 @@ const FINS = [
   { k: 3, th: .085, le: [[.742, .008], [.800, .050], [.865, .1035], [.925, .1485], [.975, .181], [.991, .189]], te: [[.800, -.012], [.848, .030], [.885, .078], [.934, .120], [.966, .154], [.994, .187]], o: [0, 0], a: 90 },
   { k: 3, th: .085, le: [[.742, -.004], [.785, -.034], [.825, -.067], [.855, -.089], [.866, -.094]], te: [[.812, .022], [.842, .022], [.842, -.010], [.856, -.055], [.870, -.0925]], o: [0, 0], a: 90 }];
 export const SPINE = 20;
-export function sharkMesh(L = 2.15, look = {}) {
+export function sharkMesh(L = 2.15, look = {}, from) { // from: the shark that this one is a view of, seen from the air
+  if (from) { const u = from.material.uniforms, m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, defines: { ABOVE: 1 }, uniforms: { ...u, ...look }, vertexShader: from.material.vertexShader, fragmentShader: from.material.fragmentShader }), o = new THREE.Mesh(from.geometry, m); o.frustumCulled = false; return o; }
   const P = [], K = [], I = [], at = curve(SHARK); const parts = [], loop = (rows, cols, base) => { const from = I.length; for (let i = 0; i < rows - 1; i++) for (let j = 0; j < cols; j++) { const a = base + i * cols + j, b = base + i * cols + (j + 1) % cols; I.push(a, b, a + cols, b, b + cols, a + cols); } parts.push([from, I.length]); };
   { const R = 270, C = 96; for (let i = 0; i < R; i++) { const s = .90 * Math.pow(i / (R - 1), 1.6), [, top, bot, w] = at(s), mid = (top + bot) / 2 * (s < .66 ? .4 : Math.min(1, .4 + (s - .66) * 6)); for (let j = 0; j < C; j++) { const a = j / C * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), e = q > 0 ? .96 : .86 + .1 * Math.min(1, s / .4); P.push(-s, mid + (q > 0 ? top - mid : mid - bot) * Math.sign(q) * Math.pow(Math.abs(q), e), w * Math.sign(c) * Math.pow(Math.abs(c), .97)); K.push(0, 0); } } loop(R, C, 0); }
   for (const f of FINS) for (const side of f.two ? [1, -1] : [1]) {
@@ -72,15 +88,19 @@ export function sharkMesh(L = 2.15, look = {}) {
   for (const [from, to] of parts) { let v = 0; for (let i = from; i < to; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; v += P[a] * (P[b + 1] * P[c + 2] - P[b + 2] * P[c + 1]) + P[a + 1] * (P[b + 2] * P[c] - P[b] * P[c + 2]) + P[a + 2] * (P[b] * P[c + 1] - P[b + 1] * P[c]); } if (v < 0) for (let i = from; i < to; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; } // every part faces outwards
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('kind', new THREE.Float32BufferAttribute(K, 2)); g.setIndex(I); g.computeVertexNormals();
   const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...U, L: { value: L }, spine: { value: Array.from({ length: SPINE }, () => new THREE.Vector3()) }, beat: { value: 0 }, amp: { value: 1 }, bite: { value: 0 }, roll: { value: 0 }, tint: { value: new THREE.Color(look.tint || '#ffffff') }, seed: { value: look.seed || 0 } }, vertexShader: `
-uniform float L,beat,amp,bite,roll;uniform vec3 spine[${SPINE}];attribute vec2 kind;varying vec3 b,w,n,nb;varying vec2 k;${JAW}
+uniform float L,beat,amp,bite,roll;uniform vec3 spine[${SPINE}];attribute vec2 kind;varying vec3 b,w,n,nb;varying vec2 k;const float H=${LEVEL.toFixed(2)};${JAW}
 vec3 way(float s,out vec3 T){float x=clamp(s,0.,1.)*float(${SPINE - 1});int i=min(int(x),${SPINE - 2});float u=x-float(i);vec3 a=spine[max(i-1,0)],c=spine[i],d=spine[i+1],e=spine[min(i+2,${SPINE - 1})];if(i==0)a=2.*c-d;vec3 m=(d-a)*.5,q=(e-c)*.5;float v=u*u,z=v*u;T=-normalize((6.*v-6.*u)*c+(3.*v-4.*u+1.)*m+(6.*u-6.*v)*d+(3.*v-2.*u)*q);return(2.*z-3.*v+1.)*c+(z-2.*v+u)*m+(3.*v-2.*z)*d+(z-v)*q;}
 void main(){b=position;nb=normal;k=kind;vec3 q=position;
  {float h=jaw(b)*step(kind.x,.5)*bite*.62;vec2 r=vec2(b.x+.118,b.y+.030);r=mat2(cos(h),-sin(h),sin(h),cos(h))*r;q.xy=mix(q.xy,r-vec2(.118,.030),step(1e-4,h));float up=bite*.17*smoothstep(.13,.03,-b.x);q.y+=up*(.13+b.x);}
  float s=-q.x;vec3 T,c=way(s,T),R=normalize(cross(T,vec3(0.,1.,0.))),Q=cross(R,T);{float a=roll*smoothstep(1.,.2,s),x=cos(a),y=sin(a);vec3 r=R*x-Q*y;Q=Q*x+R*y;R=r;}
  float A=amp*L*(.012-.028*s+.112*s*s),dA=amp*L*(-.028+.224*s),f=6.6,ph=f*s-beat,y=A*sin(ph),sl=(dA*sin(ph)+A*f*cos(ph))/L;
  vec2 nr=normalize(vec2(1.,sl));vec3 fw=T*nr.x-R*nr.y,rt=R*nr.x+T*nr.y; // the body leans into each beat of the tail
- w=c+R*y+Q*q.y*L+rt*q.z*L;n=normalize(fw*normal.x+Q*normal.y+rt*normal.z);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-    fragmentShader: NOISE + WATER + `
+ w=c+R*y+Q*q.y*L+rt*q.z*L;n=normalize(fw*normal.x+Q*normal.y+rt*normal.z);vec3 o=w;
+#ifdef ABOVE
+o.y=H-(H-w.y)*.74;o+=vec3(0.,-6.,14.);
+#endif
+gl_Position=projectionMatrix*viewMatrix*vec4(o,1.);}`,
+    fragmentShader: NOISE + WATER + ABOVE + `
 uniform float bite,seed;uniform vec3 tint;varying vec3 b,w,n,nb;varying vec2 k;${JAW}
 void main(){float s=-b.x,z=abs(b.z);vec3 V=normalize(eye-w),N=normalize(n);vec3 q=vec3(b.x,b.y,z);
  float blot=f3(q*vec3(26.,40.,40.)+seed),fine=f3(b*vec3(300.,420.,420.)),scar=smoothstep(.79,.83,n3(q*vec3(18.,150.,60.)+4.+seed))*.35;
@@ -103,6 +123,10 @@ void main(){float s=-b.x,z=abs(b.z);vec3 V=normalize(eye-w),N=normalize(n);vec3 
  c*=(.95+.1*fine);c+=scar*.10*up;c=mix(c,vec3(.018,.02,.022),ink*.88);
  float wet=0.;if(k.x<.5&&b.y<.002&&z<.0445){float g=(s-mline(z))/.0034,o=smoothstep(.06,.3,bite);if(abs(g)<1.&&o>0.){wet=o;float tz=abs(fract(b.z*150.+.25)-.5)*2.;vec3 m=mix(vec3(.30,.09,.08),vec3(.015,.004,.005),smoothstep(1.,.35,abs(g)));float th=max(step(tz,1.-(g+1.)/.42)*step(g,-.55),step(tz,1.-(1.-g)/.30)*step(.68,g));m=mix(m,vec3(.80,.80,.74),th);c=mix(c,m,o);}}
  vec3 bump=vec3(n3(b*300.),n3(b*300.+9.),n3(b*300.+19.))-.5;N=normalize(N+bump*.10);
+ 
+#ifdef ABOVE
+gl_FragColor=vec4(over(c*.42,N,w,1.),1.);return;
+#endif
  vec3 l=lightAt(w,N,1.);l*=mix(vec3(.62,.70,.72),vec3(1.22),smoothstep(-.5,.75,N.y));float cav=1.-.3*smoothstep(.05,.0,abs(s-.25))*smoothstep(-.02,-.05,b.y);vec3 o=c*l*cav;
  float fr=pow(1.-max(dot(N,V),0.),4.);o+=haze(reflect(-V,N))*fr*.35;vec3 h=normalize(V-sunD);o+=pow(max(dot(N,h),0.),26.)*.10*(.3+1.6*caus(w))*exp(-(H-w.y)*.1);
  if(k.x>.5&&k.x<4.)o+=c*vec3(.25,.6,.6)*.35*pow(max(dot(-N,-sunD),0.),1.)*smoothstep(.2,.9,k.y);
@@ -146,12 +170,15 @@ void main(){vec2 p=w.xz;float e=.03,h=dune(p);vec3 N=normalize(vec3((h-dune(p+ve
 varying vec2 run;void main(){vec3 N=normalize(n);vec2 p=vec2(run.x,w.y);float m=f3(vec3(p*vec2(1.1,.8),run.y)),f=n3(vec3(p*38.,run.y)),d=n3(vec3(p.x*3.5,p.y*.35,2.+run.y));vec3 T=texture2D(grit,p/2.6).rgb,T2=texture2D(grit,p.yx/.83+.3).rgb;float lum=dot(T,vec3(.4))*dot(T2,vec3(.33))*2.6;vec3 c=mix(vec3(.25,.26,.24),vec3(.42,.42,.38),m)*(.55+.75*lum)*(.80+.28*d);
  float jx=abs(fract(p.x/3.+.5)-.5)*3.,jy=abs(p.y-2.7);c*=1.-.6*smoothstep(.022,.008,min(jx,jy));vec2 k=vec2(abs(abs(fract(p.x/3.)-.5)*3.-.75),abs(abs(p.y-2.7)-1.35));c*=1.-.6*smoothstep(.030,.020,length(k));
  float al=smoothstep(.44,.80,.25*lum+.8*f3(vec3(p*vec2(2.2,1.4),9.+run.y))+.35*smoothstep(1.3,.0,p.y)+.30*smoothstep(4.3,5.3,p.y));c=mix(c,vec3(.10,.125,.065)*(.4+1.3*lum),al*.58);
- vec3 l=lightAt(w,normalize(N+vec3(0.,.55,0.)+.12*(f-.5)),0.);l*=mix(.7,1.,smoothstep(0.,.7,p.y));gl_FragColor=vec4(through(c*l,w),1.);}`, 'attribute vec2 along;varying vec2 run;varying vec3 w,n;void main(){w=position;n=normal;run=along;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}');
+ vec3 l=lightAt(w,normalize(N+vec3(0.,.55,0.)+.12*(f-.5)),0.);l*=mix(.7,1.,smoothstep(0.,.7,p.y));vec3 o=c*l;float inner=step(run.y,0.);if(inner>.5&&eye.z<-4.55)discard;
+ if(lit>.5){float k=${(ROUND/LAMPS).toFixed(4)},a=alongOf(w.xz);a=(fract(a/k+.5)-.5)*k;float q=length(vec2(a,w.y-2.5));o=mix(o,mix(vec3(.10,.11,.11),vec3(2.2,3.6,3.8),night),smoothstep(.13,.11,q));o=mix(o,vec3(.03)*l,smoothstep(.02,.012,abs(q-.13)));}
+ if(inner>.5&&abs(w.z+4.5)<.05&&N.z>.5){vec2 q=vec2(abs(w.x)-4.35,w.y-1.45),e=abs(q)-vec2(2.45,1.10);float m=max(e.x,e.y);if(m<.09){vec3 r=normalize(w-eye),z=w+r*min((r.x>0.?7.2-w.x:-7.2-w.x)/(abs(r.x)<1e-3?1e-3:r.x),6.7/max(-r.z,.02));float back=step(-11.1,-z.z)*step(-z.z,11.3);vec3 in1=mix(vec3(.10,.085,.07),vec3(.30,.20,.12)*(.75+.25*sin(z.x*84.)),back)*(1.1+.9*exp(-1.4*abs(z.y-2.7)))*step(.02,z.y);in1+=vec3(1.,.72,.42)*.9*smoothstep(.10,.0,abs(z.y-2.62))*back;if(z.y<.05)in1=vec3(.12,.09,.065);float fr=pow(1.-max(dot(-r,N),0.),4.);vec3 g=mix(in1*mix(.75,1.25,night),haze(reflect(r,N))*.6,.06+.7*fr);float bar=min(abs(abs(q.x)-.82),1.)-.03;g=mix(g,vec3(.02,.022,.022)*l,max(smoothstep(-.005,.005,m),smoothstep(.005,-.005,bar)));o=g;}}
+ gl_FragColor=vec4(through(o,w),1.);}`, 'attribute vec2 along;varying vec2 run;varying vec3 w,n;void main(){w=position;n=normal;run=along;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}');
   for (const s of [1, -1]) { const N = 420, P = [], G = [], A = [], I = [], p = new THREE.Vector3(), u = new THREE.Vector3(), q = new THREE.Vector3(); let len = 0; for (let i = 0; i <= N; i++) { ring(i / N * ROUND, s * half, p, u); if (i) len += p.distanceTo(q); q.copy(p); for (const y of [0, 6.2]) { P.push(p.x, y, p.z); G.push(s * u.z, 0, -s * u.x); A.push(len, s > 0 ? 4.5 : -4.5); } if (i) { const a = i * 2; I.push(a - 2, a - 1, a, a, a - 1, a + 1); } } const k = Math.round(len / 3) * 3 / len; for (let i = 0; i < A.length; i += 2) A[i] *= k; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(G, 3)); g.setAttribute('along', new THREE.Float32BufferAttribute(A, 2)); g.setIndex(I); add(g, wall); }
   add(new THREE.PlaneGeometry(W, W).rotateX(Math.PI / 2), mat(`
 vec2 slope(vec2 p){vec2 g=vec2(0.);float a=.05,f=1.1;vec2 d=vec2(.8,.6);for(int i=0;i<6;i++){float ph=dot(p,d)*f+t*sqrt(9.8*f)*.42+float(i)*1.7+.7*sin(dot(p,d.yx)*f*.4);g+=d*cos(ph)*a*f*.62;f*=1.72;a*=.56;d=mat2(-.61,.79,-.79,-.61)*d;}return g;}
 vec3 air(vec3 r){vec3 c=mix(vec3(.62,.80,.92),vec3(.20,.44,.78),smoothstep(0.,.9,r.y))*1.15;c+=vec3(1.,.95,.85)*(pow(max(dot(r,normalize(vec3(-.42,1.,.28))),0.),900.)*22.+pow(max(dot(r,normalize(vec3(-.42,1.,.28))),0.),24.)*.5);
- vec3 hb=vec3(9.,LEVEL_+7.,${(-far - half - .8).toFixed(1)}),ro=w-vec3(0.,0.,${far.toFixed(1)}),iv=1./(r+vec3(1e-5)),k0=(-hb-ro)*iv,k1=(hb-ro)*iv,mi=min(k0,k1),ma=max(k0,k1);float kn=max(mi.x,max(mi.y,mi.z)),kf=min(ma.x,min(ma.y,ma.z));if(kn>0.&&kf>kn){vec3 q=ro+r*kn;float along=mi.x>mi.z?q.z:q.x;q.x=along;float y=q.y-LEVEL_;vec3 v=vec3(.86,.85,.80);float gl=step(.7,y)*step(y,3.)+step(4.,y)*step(y,6.2);gl*=step(.12,abs(fract(along/3.6)-.5)*2.);c=mix(v*(y>3.?.80:.66),mix(vec3(.07,.10,.11),vec3(.22,.34,.42),clamp(y*.13+.25*sin(q.x*.6),0.,1.)),gl*.94);}return c;}
+ vec3 hb=vec3(9.,LEVEL_+7.,${(-far - half - .8).toFixed(1)}),ro=w-vec3(0.,0.,${far.toFixed(1)}),iv=1./(r+vec3(1e-5)),k0=(-hb-ro)*iv,k1=(hb-ro)*iv,mi=min(k0,k1),ma=max(k0,k1);float kn=max(mi.x,max(mi.y,mi.z)),kf=min(ma.x,min(ma.y,ma.z));if(kn>0.&&kf>kn){vec3 q=ro+r*kn;float along=mi.x>mi.z?q.z:q.x;q.x=along;float y=q.y-LEVEL_;vec3 v=vec3(.86,.85,.80);float gl=step(.7,y)*step(y,3.)+step(4.,y)*step(y,6.2);gl*=step(.12,abs(fract(along/3.6)-.5)*2.);c*=mix(1.,.03,night);if(night>.01)c+=vec3(1.,.55,.24)*gl*night*.9;else c=mix(v*(y>3.?.80:.66),mix(vec3(.07,.10,.11),vec3(.22,.34,.42),clamp(y*.13+.25*sin(q.x*.6),0.,1.)),gl*.94);}else c*=mix(1.,.03,night);return c;}
 void main(){float l=length(w-eye);vec2 g=slope(w.xz)*mix(1.,.35,smoothstep(4.,26.,l));vec3 D=normalize(w-eye),N=normalize(vec3(g.x,1.,g.y));vec3 r=refract(D,-N,1.333);vec3 m=reflect(D,-N);m.y=-abs(m.y);
  float dn=w.y/max(-m.y,.02);vec3 fl=w+m*min(dn,12.);vec3 mir=mix(haze(m)*1.25,vec3(.55,.52,.40)*vec3(.34,.86,.84)*(.75+.35*n3(vec3(fl.xz*.8,3.))),exp(-min(dn,30.)*.17));
  vec3 c=mir;if(dot(r,r)>0.){float ci=max(dot(D,N),0.),F=.02+.98*pow(1.-ci,5.);float win=smoothstep(.655,.70,ci);F=mix(1.,F,win);c=mix(air(r),mir,F);}gl_FragColor=vec4(through(c,w),1.);}`.replaceAll('LEVEL_', LEVEL.toFixed(2))), 0, LEVEL, 0);
