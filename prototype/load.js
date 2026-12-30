@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { bytes } from './files.js';
-export { sized, needs, Tally, bytes, forget } from './files.js';
+export { sized, needs, Tally, bytes, forget, sweep } from './files.js';
 
 // Long work is cut into slices, so the picture on screen keeps moving
 let began = 0; const frame = () => new Promise(r => { const t = setTimeout(go, 60); function go() { clearTimeout(t); began = performance.now(); r(); } requestAnimationFrame(go); });
@@ -10,8 +10,15 @@ let gate = null, open = null, slice = 1; export const shut = () => { if (!gate) 
 export const breathe = (ms = 5) => gate ? gate.then(frame) : performance.now() - began > ms * slice ? frame() : null;
 
 // Pictures are decoded away from the main thread
-export async function picture(t, path) { const file = await bytes(path); if (gate) await gate; const b = await createImageBitmap(file, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); t.image = b; t.flipY = false; t.needsUpdate = true; return t; }
-export const fill = (t) => t.userData.ready ||= picture(t, t.userData.url);
+export async function picture(t, path) { const file = await bytes(path); if (gate) await gate; const b = await createImageBitmap(file, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); t.image = b; t.flipY = false; t.needsUpdate = true; t.onUpdate = () => { b.close(); t.onUpdate = null; }; return t; } // the graphics card has its own copy, so the picture leaves main memory
+export const fill = (t) => t.userData.ready ||= (t.addEventListener('dispose', function gone() { t.removeEventListener('dispose', gone); t.userData.ready = null; }), picture(t, t.userData.url));
+// The large room pictures go to the graphics card in strips, one per frame, so that the view never stops for them. two: only the first two colours are of use
+export async function strips(R, path, two) {
+  const b = await createImageBitmap(await bytes(path), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), gl = R.getContext(), st = R.state, tex = gl.createTexture(), T = gl.TEXTURE_2D, { width: w, height: h } = b, H = Math.max(64, Math.ceil(h / 10));
+  st.bindTexture(T, tex); gl.texStorage2D(T, 1, two ? gl.RG8 : gl.RGBA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(T, k, v);
+  for (let y = 0; y < h; y += H) { if (h > 400) await breathe(0); st.bindTexture(T, tex); st.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); st.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); st.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); st.pixelStorei(gl.UNPACK_ALIGNMENT, 4); st.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); st.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0); st.pixelStorei(gl.UNPACK_SKIP_ROWS, y); gl.texSubImage2D(T, 0, 0, y, w, Math.min(H, h - y), two ? gl.RG : gl.RGBA, gl.UNSIGNED_BYTE, b); st.pixelStorei(gl.UNPACK_SKIP_ROWS, 0); }
+  b.close(); const t = new THREE.ExternalTexture(tex); t.colorSpace = THREE.NoColorSpace; t.addEventListener('dispose', () => gl.deleteTexture(tex)); return t;
+}
 
 MeshoptDecoder.useWorkers?.(2);
 export async function unpack(id) {
