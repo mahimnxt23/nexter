@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, soft, cyl, wall, slab, mesh, curtains, blind, roofBlind, cabinets, lampStand, tableLamp, bookcase, poster, V, rnd, reseed } from './kit.js';
 import * as F from './fittings.js';
+import * as P from './parts.js';
 import { cottage, church, hedge, stoneWall, bush } from './village.js';
 const S0 = THREE.MathUtils.smoothstep;
 const drive = new THREE.CatmullRomCurve3([V(9.3, 0, 2.7), V(9.3, 0, 7), V(8.4, 0, 12.5), V(6.2, 0, 18), V(5.6, 0, 24.3)]);
@@ -108,7 +109,7 @@ export default {
     const f0 = .03; soft(low, M.oat, 3.6, .025, 2.7, -4, f0, -.9, .012); soft(low, M.navy, 3.3, .028, 2.4, -4, f0, -.9, .012);
     for (const s of [-1, 1]) box(low, M.quoin, .5, .82, .42, -6.62, f0, -.9 + s * .78); box(low, M.quoin, .52, .32, 1.98, -6.62, .85, -.9); box(low, M.ash, .06, .85, 1.16, -6.8, f0, -.9); box(low, M.timber, .62, .11, 2.25, -6.58, 1.17, -.9); box(low, M.granite, .75, .04, 2.1, -6.3, f0, -.9);
     for (const [y, z, r] of [[.1, -1.02, .1], [.1, -.8, -.15], [.21, -.9, .3]]) { const l = cyl(low, M.log, .06, .065, .55, -6.52, y, z, 12); l.rotation.set(0, r, Math.PI / 2); l.rotation.set(Math.PI / 2, 0, r); }
-    for (let i = 0; i < 9; i++) { const f = mesh(new THREE.SphereGeometry(.045, 10, 12), M.fire, low); f.scale.set(.8, rnd(2, 4.2), .8); f.position.set(-6.52 + rnd(-.05, .08), .3 + rnd(0, .08), -.9 + rnd(-.24, .24)); f.castShadow = false; }
+    P.burning(low, M, -6.49, .16, -.9, .6, .56);
     lampStand(low, M, -6.1, f0, -3.3); tableLamp(low, M, -1.75, f0 + .55, .72); tableLamp(low, M, .15, f0 + .68, -3.3);
     curtains(low, M, [-6.64, .07, 2.35], 1.95, 2.4, 'z'); curtains(low, M, [-1.9, .07, -3.64], 2.3, 2.4); curtains(low, M, [-4.7, .07, -3.64], 2.3, 2.4); curtains(low, M, [-6, .07, 3.64], 1.3, 2.4); curtains(low, M, [5.55, .07, 3.64], 2.25, 2.4); blind(low, M, [-6.87, .92, -2.45], 1.05, 1.35, 'z'); for (const x of [4.69, 5.71]) blind(low, M, [x, 1.14, -3.87], 1.0, 1.15);
     for (let i = 0; i < 3; i++) for (const z of [-3.95 + .1]) box(low, M.timber, .16, .2, 7.6, -5.6 + i * 2.1, H - .2, 0);
