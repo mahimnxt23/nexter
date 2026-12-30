@@ -5,7 +5,7 @@ const back = (g, M, o, i) => { // what you see through a window
   const w = o.w + .5, h = o.h + .4, x = o.x + o.w / 2, y = (o.y || 0) - .2, lit = (i * 7 + 3) % 5 < 2; box(g, lit ? M.room : M.dark, w, h, .02, x, y, -.55).castShadow = false; if (lit) blind(g, M, [x, o.y || 0, -.19], o.w - .06, o.h - .03);
   for (const s of [-1, 1]) box(g, M.linen, o.w * .2, o.h, .03, x + s * o.w * .38, o.y || 0, -.24).castShadow = false; if (i % 3 === 0) box(g, M.linen, o.w, o.h * .3, .02, x, (o.y || 0) + o.h * .7, -.22).castShadow = false;
 };
-let n = 0; const side = (g, M, a, b, h, os, stone, rise = 0) => { const q = wall(g, M, a, b, 0, h, os, { rise, outer: stone, inner: stone }); for (const o of os) if (o.kind !== 'door') back(q, M, o, n++); return q; };
+let n = 0; export const side = (g, M, a, b, h, os, stone, rise = 0, more = {}) => { const q = wall(g, M, a, b, more.y || 0, h, os, { rise, outer: stone, inner: stone, ...more }); for (const o of os) if (!/door|gap/.test(o.kind)) back(q, M, o, n++); return q; };
 const corner = (g, M, x, z, a, b, h) => { const k = Math.round(h / .34); for (let i = 0; i < k; i++) { const q = i % 2, w = q ? .46 : .3, d = q ? .3 : .46; box(g, M.quoin, w, h / k - .014, d, x + a * (.17 - w / 2), i * h / k, z + b * (.17 - d / 2)); } };
 const sq = (w, l) => [[0, 0], [w, 0], [w, l], [0, l]];
 const chimney = (g, M, stone, x, z, y0, y1, pots) => { box(g, stone, .82, y1 - y0, .56 + pots * .22, x, y0, z); box(g, M.quoin, .98, .12, .72 + pots * .22, x, y1, z); box(g, M.lead, .96, .05, .7 + pots * .22, x, y1 - .5, z); for (let i = 0; i < pots; i++) cyl(g, M.terracotta, .1, .13, .42, x, y1 + .12, z + (i - (pots - 1) / 2) * .34, 12); };
