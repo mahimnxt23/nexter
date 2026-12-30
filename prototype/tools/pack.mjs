@@ -28,3 +28,4 @@ const lists = read(PUB + '/sizes.json', { homes: {} }).homes, cards = Object.fro
 }
 fs.writeFileSync(HERE + '/../catalog.json', '[\n' + IDS.filter(i => cards[i]).map(i => JSON.stringify(cards[i])).join(',\n') + '\n]\n'); for (const k of Object.keys(lists)) if (!IDS.includes(k)) delete lists[k];
 const sizes = { homes: lists }; const walk = (d) => { for (const f of fs.readdirSync(PUB + d)) { const p = d + '/' + f, s = fs.statSync(PUB + p); s.isDirectory() ? walk(p) : p.endsWith('.json') || (sizes[p] = s.size); } }; walk(''); fs.writeFileSync(PUB + '/sizes.json', JSON.stringify(sizes));
+const gone = Object.entries(lists).flatMap(([id, l]) => l.filter(f => !sizes[f]).map(f => id + ' needs ' + f)); if (gone.length) { console.error('Missing files:\n' + gone.join('\n')); process.exitCode = 1; }
