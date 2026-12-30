@@ -29,10 +29,10 @@ export function island(g, M, y = .1) {
 export function glassRail(g, M, { from, to, side, y = .1, h = 1.05 }) {
   const n = Math.max(1, Math.round((to - from) / 1.5)), p = V(0, 0, 0), t = V(0, 0, 0), e = band(g, M.glass, { from, to, a: side, y0: y + .08, y1: y + h - .04, step: .4 }); e.castShadow = false;
   band(g, M.steel, { from, to, a: side - .03, b: side + .03, y0: y + h, step: .4 }); band(g, M.steel, { from, to, a: side - .03, y0: y + h - .035, y1: y + h, down: true, step: .4 }); band(g, M.steel, { from, to, a: side + .03, y0: y + h - .035, y1: y + h, step: .4 });
-  for (let i = 0; i <= n; i++) { ring(from + (to - from) * i / n, side, p, t); const q = box(g, M.steel, .045, h, .045, p.x, y, p.z); q.rotation.y = -Math.atan2(t.z, t.x); }
+  for (let i = 0; i <= n; i++) { ring(from + (to - from) * i / n, side, p, t); const q = box(g, M.steel, .045, h - .012, .045, p.x, y, p.z); q.rotation.y = -Math.atan2(t.z, t.x); }
 }
 export function straightRail(g, M, [x0, z0], [x1, z1], y = .1, h = 1.05) {
-  const L = Math.hypot(x1 - x0, z1 - z0), q = new THREE.Group(); q.position.set(x0, y, z0); q.rotation.y = -Math.atan2(z1 - z0, x1 - x0); g.add(q); const p = mesh(new THREE.PlaneGeometry(L, h - .12), M.glass, q); p.position.set(L / 2, h / 2 + .02, 0); p.castShadow = false; box(q, M.steel, L, .035, .06, L / 2, h - .035, 0); const n = Math.max(1, Math.round(L / 1.5)); for (let i = 0; i <= n; i++) box(q, M.steel, .045, h, .045, L * i / n, 0, 0);
+  const L = Math.hypot(x1 - x0, z1 - z0), q = new THREE.Group(); q.position.set(x0, y, z0); q.rotation.y = -Math.atan2(z1 - z0, x1 - x0); g.add(q); const p = mesh(new THREE.PlaneGeometry(L, h - .12), M.glass, q); p.position.set(L / 2, h / 2 + .02, 0); p.castShadow = false; box(q, M.steel, L, .035, .06, L / 2, h - .035, 0); const n = Math.max(1, Math.round(L / 1.5)); for (let i = 0; i <= n; i++) box(q, M.steel, .045, h - .012, .045, L * i / n, 0, 0);
 }
 // A date palm: a ringed trunk that leans a little, and a crown of long feathered leaves
 export function palm(g, M, x, y, z, h = 6, lean = .6) {
