@@ -14,12 +14,20 @@ The idea came from a short video of a beach villa with a shark channel around it
 - **Basement:** an underwater lounge with a large window into the channel. A glass tunnel leads from the lounge through the water to stairs that come up by the beach.
 - **Ground floor:** living room facing the channel and the sea, kitchen, bathroom. **Upstairs:** three bedrooms and private bathrooms.
 - **Outside:** a bridge to the front door, a safety rail along the channel, steel grates where the channel meets the sea, a beach terrace, palms, and neighbours along the shore.
-- **In the water:** one sandbar shark (a species public aquariums keep, and one that never stops swimming) and small fish. They can be seen from the air, the living room, the lounge and the tunnel.
+- **In the water:** two sandbar sharks (a species public aquariums keep, and one that never stops swimming) and small fish. They can be seen from the air, the living room, the lounge and the tunnel.
 - At night the channel is lit from below the waterline.
 
 ## Not included
 
-No feeding, no blood, no attack scenes, no sound, no game. No claim that keeping a shark at home is a good idea.
+No blood, no attacks on people, no sound, no game. No claim that keeping a shark at home is a good idea.
+
+## How the sharks behave
+
+Added after the owner saw the first test (2026-12-31).
+
+- They swim laps round the house in a channel that is a closed loop, so nothing ever jumps back to a start.
+- At random, as a shark nears a watched tunnel, it may swim up to the glass, face the visitor, pass close by and turn away, or chase and swallow a fish. A caught fish leaves a few glittering scales, never blood.
+- They always pass over the tunnel and keep clear of the walls and of each other. A simulated hour checks this after each change to their behaviour.
 
 ## Rules
 
