@@ -6,7 +6,7 @@ export const DEEP = 6; // the floor of the channel lies this far below the terra
 export const ring = (d, side = 0, p, t) => { const q = loop(d, side, p, t); q.z += 14; return q; }; // the loop of the living sea, with the house in the middle
 // How far a point is outside the channel's outer wall; below zero is the channel and the island
 export const outside = (x, z) => Math.hypot(Math.max(Math.abs(x) - 7, 0), Math.max(Math.abs(z) - 5, 0)) - 13.5;
-export const LEVEL = -.6;
+export const LEVEL = -.6, TURN = ROUND;
 
 // A band that follows the loop between two distances from its middle, flat (y) or upright (y0 to y1)
 export function band(parent, mat, { from = 0, to = ROUND, a, b = a, y0, y1 = y0, down = false, step = .5 }) {
