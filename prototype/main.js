@@ -97,7 +97,7 @@ async function prime(g, T) {
 }
 async function select(h) {
   const w = await make(h); if (W) W.g.visible = false; W = w; home = h; w.g.visible = true; shown.up = shown.top = 1; applyStorey('up'); applyStorey('top'); reveal.C.value.set(h.centre[0], 0, h.centre[2]); { const s = sun.shadow.camera, k = h.shade || 27; if (s.right !== k) { Object.assign(s, { left: -k, right: k, top: k, bottom: -k, far: 190 }); s.updateProjectionMatrix(); } } drawnShut.value = drawnAt(state.t); setTime(state.t);
-  $('#hName').textContent = h.name; $('#hBlurb').textContent = h.blurb; $('#hCountry').textContent = h.country; $('#hRooms').textContent = h.rooms; $('#hBeds').textContent = LIST.find(l => l.id === h.id).beds; $('#hArea').textContent = h.area + ' m²'; $('#hPrice').textContent = usd(h.price); $('.plate').setAttribute('aria-label', h.name); $('#stage').setAttribute('aria-label', '3D model of the ' + h.name); roomButtons();
+  $('#hName').textContent = h.name; $('#hBlurb').textContent = h.blurb; $('#hCountry').textContent = h.country; $('#hRooms').textContent = h.rooms; $('#hBeds').textContent = LIST.find(l => l.id === h.id).beds; $('#hArea').textContent = h.area.toLocaleString('en-US') + ' m²'; $('#hPrice').textContent = usd(h.price); $('.plate').setAttribute('aria-label', h.name); $('#stage').setAttribute('aria-label', '3D model of the ' + h.name); roomButtons();
 }
 
 // ---------- Storeys
