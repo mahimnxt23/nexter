@@ -17,8 +17,8 @@ export function flames(fires, U) {
 float tongue(vec2 p,float k,float q){float sway=(ns(vec2(t*.8+k*3.,p.y*1.6-t*1.4))-.5)*.75*p.y,x=(p.x-q-sway)*(1.7+p.y*.9),hh=.66+.5*ns(vec2(t*1.35+k*9.,k))-.26*abs(q);float body=hh*(1.-x*x*1.5)-p.y;return body+(fb(vec2(p.x*3.4+k*5.,p.y*2.6-t*2.3))-.5)*.42*smoothstep(0.,.5,p.y+.1);}
 void main(){if(rvR<1500.)discard;float k=z.z;vec2 p=v;float a=tongue(p,k,0.),b=tongue(p,k+1.7,-.52),c=tongue(p,k+3.1,.5),e=tongue(p*vec2(1.,1.25),k+5.3,.2);float f=max(max(a,b),max(c,e));f*=smoothstep(1.32,.95,abs(p.x));float y0=.05+.09*p.x*p.x+.07*(ns(vec2(p.x*4.+k,t*.9))-.5),foot=smoothstep(y0-.05,y0+.13,p.y);
 float i=smoothstep(0.,.42,f),core=smoothstep(.16,.62,f+(.22-p.y)*.25);vec3 col=mix(vec3(.93,.15,.012),vec3(1.,.4,.045),smoothstep(.0,.5,i));col=mix(col,vec3(1.,.74,.27),core*.9);col=mix(vec3(.75,.16,.03),col,smoothstep(.0,.3,p.y));
-float al=smoothstep(0.,.16,f)*(.9-.35*smoothstep(.2,1.,p.y))*foot;vec3 c0=col*al*(.75+.55*core);
-float em=smoothstep(.2,.0,p.y)*smoothstep(1.15,.2,abs(p.x))*(.35+.65*fb(vec2(p.x*5.+k,p.y*14.-t*.25)));c0+=vec3(1.,.27,.04)*em*em*(.5+.2*sin(t*2.1+p.x*5.));
+float al=smoothstep(-.02,.3,f)*(.92-.4*smoothstep(.2,1.,p.y))*foot;vec3 c0=col*al*(.75+.55*core);
+` + (U ? 'float haze=exp(-p.x*p.x*1.1-(p.y-.38)*(p.y-.38)*4.5)*(.62+.12*sin(t*6.1));c0+=vec3(.62,.17,.025)*haze*(1.-al)*.6;al=al+(1.-al)*haze*.8;' : '') + `float em=smoothstep(.2,.0,p.y)*smoothstep(1.15,.2,abs(p.x))*(.35+.65*fb(vec2(p.x*5.+k,p.y*14.-t*.25)));c0+=vec3(1.,.27,.04)*em*em*(.5+.2*sin(t*2.1+p.x*5.));
 for(int j=0;j<4;j++){float q=float(j),l=fract(t*(.32+.07*q)+q*.37+k),n=floor(t*(.32+.07*q)+q*.37+k);vec2 sp=vec2((hs(vec2(n,q))-.5)*1.3+.18*sin(l*9.+q*4.),.15+l*1.15);float r=length((p-sp)*vec2(z.x*.5,z.y)/.5);c0+=vec3(1.,.5,.14)*smoothstep(.014,.002,r)*(1.-l)*1.2;}
 ` + (U ? 'vec3 n=normalize(d);vec2 u=vec2(atan(n.x,-n.z)/6.2831853+.5,asin(n.y)/3.14159265+.5);float m=textureLod(s,u,0.).b*o*blink;gl_FragColor=vec4(pow(c0,vec3(.8))*dim*m,al*.8*m);}' : 'gl_FragColor=vec4(c0*1.7,al*.8);}') });
   const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 6; q.name = 'flames'; return q;
