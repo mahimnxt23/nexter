@@ -28,7 +28,7 @@ const inPlot = (x, z, m = 0) => NEAR.some(({ plot: p }) => x > p[0] - m && x < p
 
 const GREEN = [[-53, 14], [-54, -15], [-25, -16], [56, 13], [55, -17], [27, -16], [-46, 66], [-15, 66], [20, 69], [48, 68], [-88, -4], [-64, 17], [68, 12], [96, -10], [-43, -72], [-17, -72], [-7, -74], [19, -74], [30, -74], [56, -74], [-82, -64], [-52, -88], [-83, -88], [-54, -63], [66, -58], [72, -70], [-100, 12]];
 export default {
-  id: 'country', shade: 64, name: 'Cozy Country House', country: 'United Kingdom', place: 'The Cotswolds, England', blurb: 'Honey-coloured stone, a wood fire and good neighbours along a quiet lane.', rooms: 4, area: 250, price: 850000, lat: 51.9, lon: -1.8, patch: 'uk', sunTurn: 0,
+  id: 'country', shade: 64, name: 'Cozy Country House', country: 'United Kingdom', place: 'The Cotswolds, England', blurb: 'Honey-coloured stone, a wood fire and good neighbours along a quiet lane.', rooms: 4, area: 250, price: 850000, lat: 51.9, lon: -1.8, patch: 'uk', sunTurn: 0, bounce: '#6f7a48', soil: '#c9d6a8',
   centre: [1.5, 2.6, 1.5], orbit: { r: 33, low: 6, high: 15, start: 1.12 }, view: [.74, 39, 11.6], inside: { cam: [4.6, 17.5, 14.5], look: [1.6, .5, .8], storey: 'low' },
   views: [
     { id: 'living', name: 'Living room', storey: 'low', cam: [-1.0, 1.62, 1.9], look: [-5, 1.2, -1.5] }, { id: 'kitchen', name: 'Kitchen', storey: 'low', cam: [5.4, 1.62, -.08], look: [6.05, 1.15, -2.3] },

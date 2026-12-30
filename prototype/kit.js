@@ -9,14 +9,18 @@ export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const MATS = {
   stone: ['white_sandstone_bricks_03', 2, '#fff3df'], quoin: ['painted_plaster_wall', 2, '#e6d8ba'], roof: ['roof_slates_03', 3, '#b4b7bf'], timber: ['weathered_plank_siding', 1.57, '#ded0bd', { bright: 1.25 }],
   floor: ['oak_wood_planks', 1.9, '#dde6f0', { bright: 1.45 }], parquet: ['herringbone_parquet', 3.4, '#e6ebf2', { bright: 1.25 }], plaster: ['beige_wall_001', 3, '#eef3ff', { bright: 1.6 }], sage: ['beige_wall_001', 3, '#d3e0da', { bright: 1.6 }], blue: ['beige_wall_001', 3, '#bdcbd8', { bright: 1.45 }],
-  stucco: ['painted_plaster_wall', 2, '#ffffff', { bright: 1.55 }], cedar: ['japanese_cedar_planks', 1.13, '#c4bdb2', { bright: 1.15 }], granite: ['granite_tile', 2.3, '#ffffff'], marble: ['marble_01', 1.5, '#fff7ea'], tiles: ['long_white_tiles', 1.27, '#ffffff'],
+  stucco: ['painted_plaster_wall', 2, '#ffffff', { bright: 1.55 }], cedar: ['japanese_cedar_planks', 1.13, '#c4bdb2', { bright: 1.15 }], granite: ['granite_tile', 2.3, '#ffffff'], marble: ['marble_01', 1.5, '#dde6fb', { bright: 1.25 }], tiles: ['long_white_tiles', 1.27, '#ffffff'],
   flag: ['large_floor_tiles_02', 1.9, '#ffe9d0', { bright: 1.8 }], checker: ['floor_tiles_06', 1.7, '#fff6ea', { bright: 1.35 }], slate: ['stone_tile_wall', 2, '#cfcac2', { bright: 1.05 }],
   gravel: ['gravel_floor_02', 2, '#efe0c4'], asphalt: ['asphalt_04', 4, '#8f9196'], paving: ['precast_stone_paving', 2.24, '#f2ead8', { bright: 1.5 }], terrace: ['large_floor_tiles_02', 3, '#ffffff', { bright: 1.5 }], deck: ['wood_floor_deck', 1.8, '#cdb79c', { bright: 1.5 }], stone2: ['white_sandstone_bricks_03', 2, '#e3dccb', { bright: .95 }], stone3: ['white_sandstone_bricks_03', 2, '#f6e2bd', { bright: 1.02 }], roof2: ['roof_slates_03', 3, '#c9b795', { bright: 1.1 }], hedge: ['leafy_grass', 1.1, '#86ad4e', { bright: 1.15 }], drystone: ['rustic_stone_wall_02', 1.5, '#efe4d0', { bright: 1.6 }], terracotta: ['roof_slates_03', 3, '#d98a62', { bright: 1.5 }], pool: ['long_white_tiles', 1.27, '#9fdbe2'],
-  clay: ['clay_roof_tiles_02', 3.4, '#f0d9c8', { bright: 1.35 }], lime1: ['painted_plaster_wall', 2, '#f7ead0', { bright: 1.45 }], lime2: ['painted_plaster_wall', 2, '#efc68a', { bright: 1.35 }], lime3: ['painted_plaster_wall', 2, '#e6ab95', { bright: 1.3 }], lime4: ['painted_plaster_wall', 2, '#f3dc9d', { bright: 1.35 }], cypress: ['leaves', 1.7, '#5c7342', { bright: 1.05 }], laurel: ['leaves', 1.9, '#7d9c4c', { bright: 1.15 }], bloom: ['leaves', 1.5, '#e0479a', { bright: 1.35 }],
+  siding: ['exterior_wall_cladding_03', 1.96, '#a5a7a4', { bright: 1.3 }], siding2: ['exterior_wall_cladding_03', 1.96, '#cfc7b4', { bright: 1.2 }], siding3: ['exterior_wall_cladding_03', 1.96, '#8fa096', { bright: 1.1 }], siding4: ['exterior_wall_cladding_03', 1.96, '#93a5b3', { bright: 1.2 }], siding5: ['exterior_wall_cladding_03', 1.96, '#ece8df', { bright: 1.35 }], batten: ['weathered_plank_siding', 1.57, '#7c675c', { bright: 1.05 }],
+  shingle: ['grey_roof_01', 5, '#8c9099', { bright: .9 }], shingle2: ['grey_roof_01', 5, '#a08c78', { bright: 1 }], ledge: ['stone_wall_04', 1.9, '#d9cdbc', { bright: 1.15 }], rubble: ['rock_wall_13', 2, '#e6d3b8', { bright: 1.9 }], barn: ['weathered_brown_planks', 1.8, '#e0bfa0', { bright: 1.35 }], barn2: ['weathered_brown_planks', 1.8, '#cba673', { bright: 1.55 }], beam: ['weathered_plank_siding', 1.57, '#c59b6b', { bright: 1.75 }], walnut: ['dark_wood', 2, '#a3ab98', { bright: 1.15 }],
+  damask: ['quatrefoil_jacquard_fabric', .84, '#c9b0a8', { bright: .9 }], plaid: ['fabric_pattern_05', .5, '#ffffff', { bright: 1 }], render: ['painted_plaster_wall', 2, '#d99a5e', { bright: 1.25 }], ochrewall: ['painted_plaster_wall', 2, '#f4d88a', { bright: 1.42 }], greenwall: ['painted_plaster_wall', 2, '#93a68f', { bright: 1.25 }], skywall: ['painted_plaster_wall', 2, '#b9cfda', { bright: 1.4 }], dove: ['painted_plaster_wall', 2, '#ebe9e4', { bright: 1.5 }], marble2: ['marble_01', 2.4, '#dbe5fc', { bright: 1.4 }],
+  clay: ['clay_roof_tiles_02', 3.4, '#f0d9c8', { bright: 1.35 }], lime1: ['painted_plaster_wall', 2, '#f7ead0', { bright: 1.45 }], lime2: ['painted_plaster_wall', 2, '#efc68a', { bright: 1.35 }], lime3: ['painted_plaster_wall', 2, '#e6ab95', { bright: 1.3 }], lime4: ['painted_plaster_wall', 2, '#f3dc9d', { bright: 1.35 }], plum: ['leaves', 1.6, '#8a4048', { bright: 1.05 }], rose: ['leaves', 1.3, '#d8323a', { bright: 1.3 }], cypress: ['leaves', 1.7, '#5c7342', { bright: 1.05 }], laurel: ['leaves', 1.9, '#7d9c4c', { bright: 1.15 }], bloom: ['leaves', 1.5, '#e0479a', { bright: 1.35 }],
 };
 export const PLAIN = {
   frame: ['#dcd6c9', .55], paint: ['#f1ede5', .82], black: ['#1b1c1e', .42, .35], steel: ['#a9adb0', .3, .85], brass: ['#b08a4c', .32, .9], dark: ['#26221f', .7], white: ['#f4f1ea', .38], cabinet: ['#53645a', .5], cabinet2: ['#ece9e3', .35], door: ['#2f4a44', .45], stonetop: ['#e4e0d8', .22], soil: ['#4b3a2c', 1], lead: ['#6d7176', .7, .1], door2: ['#7a2f2a', .45], door3: ['#33506b', .45], concrete: ['#b9b5ac', .85], shut1: ['#47695a', .55], shut2: ['#557c98', .55], shut3: ['#7a5540', .6], frost: ['#d3dedd', .3], line: ['#e8e6df', .8], screen: ['#08090b', .12], log: ['#6d4d33', .95], ceramic: ['#e9e5dc', .25], ash: ['#2a2624', 1], cream: ['#e9dfc6', .3], glaze: ['#5d7f8c', .2], copper: ['#b8683f', .28, .95], amber: ['#7a4316', .15], mirror: ['#e9edee', .03, 1],
   linen: ['#e4dccd', .95, 0, 'cloth'], oat: ['#cfc3ae', .95, 0, 'cloth'], rust: ['#93604b', .95, 0, 'cloth'], navy: ['#33465a', .95, 0, 'cloth'], ochre: ['#b98c4c', .95, 0, 'cloth'], moss: ['#66705a', .95, 0, 'cloth'], charcoal: ['#45474a', .95, 0, 'cloth'], drape: ['#efe9dd', .95, 0, 'cloth'],
+  bronze: ['#5a4334', .45, .5], sheet: ['#6a4d3c', .5, .55], tin: ['#5f6468', .45, .55], patina: ['#7fa090', .6, .3], leadroof: ['#3b4047', .5, .45], sun: ['#e2ac36', .42], garage: ['#8e9296', .5], gilt: ['#d8b25c', .28, .85], crimson: ['#7c1f26', .9, 0, 'cloth'], teal: ['#2f6470', .95, 0, 'cloth'], blush: ['#d9a79a', .95, 0, 'cloth'], leather: ['#5c3a28', .45], hoop: ['#d3582a', .4, .4], rubber: ['#2a2b2d', .9], toy1: ['#c8483b', .4], toy2: ['#3f7fae', .4], toy3: ['#e0b040', .4], toy4: ['#5b9a63', .4],
   book1: ['#7b3b2e', .8], book2: ['#2f4358', .8], book3: ['#b69a62', .8], book4: ['#d9d2c3', .8], book5: ['#4f5f4b', .8],
 };
 export function materials() {
@@ -28,7 +32,7 @@ export function materials() {
   for (const [name, [c, r, metal = 0, cloth]] of Object.entries(PLAIN)) { const m = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: metal }); if (name === 'drape') { m.side = THREE.DoubleSide; m.emissive.set('#ffab5e'); m.emissiveIntensity = 0; } else if (cloth) { m.normalMap = tex('denim_fabric_nor', .3); m.normalScale.setScalar(.7); m.side = THREE.DoubleSide; } m.name = name; out[name] = m; }
   const mk = (name, o, T = THREE.MeshStandardMaterial) => { const m = new T(o); m.name = name; out[name] = m; };
   mk('glass', { color: '#dfe9ec', roughness: .03, metalness: 0, transparent: true, opacity: .16, envMapIntensity: 2.2, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true });
-  for (const [n, f] of [['print1', 'italy'], ['print2', 'uk']]) { const t = new THREE.Texture(); t.userData.url = '/earth/' + f + '.jpg'; t.colorSpace = THREE.SRGBColorSpace; mk(n, { map: t, roughness: .35 }); }
+  for (const [n, f] of [['print1', 'italy'], ['print2', 'uk'], ['print3', 'usa'], ['print4', 'canada'], ['print5', 'portugal'], ['print6', 'germany']]) { const t = new THREE.Texture(); t.userData.url = '/earth/' + f + '.jpg'; t.colorSpace = THREE.SRGBColorSpace; mk(n, { map: t, roughness: .35 }); }
   mk('lamp', { color: '#fff1d8', emissive: '#ffc27a', emissiveIntensity: 0, roughness: .6, side: THREE.DoubleSide }); mk('room', { color: '#241f1a', emissive: '#ffad5e', emissiveIntensity: 0, roughness: 1 }); mk('fire', { color: '#ff9a4a', emissive: '#ff7a22', emissiveIntensity: 2 });
   mk('water', { color: '#2b9fb0', roughness: .04, transparent: true, opacity: .62, normalMap: waves(), envMapIntensity: 1.3 }); out.water.normalMap.repeat.setScalar(1 / 5); out.water.normalScale.setScalar(.09);
   mk('sea', { color: '#0c4a63', roughness: .2, normalMap: waves(), envMapIntensity: 1.1 }); out.sea.normalMap.repeat.setScalar(1 / 21); out.sea.normalScale.setScalar(.1);
@@ -45,7 +49,7 @@ function waves() {
 export function mesh(geo, mat, parent) { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; parent && parent.add(m); return m; }
 function metres(g, dim) { const uv = g.attributes.uv, n = uv.count / 6; for (let i = 0; i < uv.count; i++) { const [a, b] = dim[Math.floor(i / n)]; uv.setXY(i, uv.getX(i) * a, uv.getY(i) * b); } return g; }
 export function box(parent, mat, w, h, d, x = 0, y = 0, z = 0) {
-  const g = metres(new THREE.BoxGeometry(w, h, d), [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]); if (mat.name === 'timber' && h > 2 * Math.min(w, d) && h > w * .9 || mat.name === 'cedar' && w > h * 1.5) { const a = g.attributes.uv.array; for (let i = 0; i < a.length; i += 2) [a[i], a[i + 1]] = [a[i + 1], a[i]]; }
+  const g = metres(new THREE.BoxGeometry(w, h, d), [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]); if (/^(timber|beam|batten|walnut)$/.test(mat.name) && h > 2 * Math.min(w, d) && h > w * .9 || mat.name === 'cedar' && w > h * 1.5) { const a = g.attributes.uv.array; for (let i = 0; i < a.length; i += 2) [a[i], a[i + 1]] = [a[i + 1], a[i]]; }
   const m = mesh(g, mat, parent); m.position.set(x, y + h / 2, z); return m;
 }
 export function soft(parent, mat, w, h, d, x = 0, y = 0, z = 0, r = .08) {
@@ -68,10 +72,14 @@ export function curtains(parent, M, [x, y, z], w, h, along = 'x', pole = M.brass
   for (const s of [-1, 1]) mesh(cloth(folds * 8, 5, (u, v) => { const t = s * (half - u * ow), n = Math.sin(u * folds * 6.2832 + s) * (.032 + .014 * (1 - v)) + Math.sin(u * folds * 1.9 + s * 2) * .012, q = X ? [x + t, y + v * h, z + n] : [x + n, y + v * h, z + t]; return { p: q, uv: [-s * u * (half - ow + .018), X ? 0 : 1] }; }), M.drape, parent);
   const r = cyl(parent, pole, .013, .013, w + .16, 0, 0, 0, 10); r.position.set(x, y + h + .015, z); X ? r.rotation.z = Math.PI / 2 : r.rotation.x = Math.PI / 2; for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(.026, 12, 8), pole, parent); e.position.set(x + (X ? s * (half + .09) : 0), y + h + .015, z + (X ? 0 : s * (half + .09))); }
 }
-// A cloth blind that folds up under the head of the window
+// A cloth blind that folds up under the head of the window. along can also be an angle, for walls that are neither
 export function blind(parent, M, [x, y, z], w, h, along = 'x', head = M.frame) {
-  const X = along === 'x', top = y + h, n = Math.max(3, Math.round(h / .24)); note(parent, { o: X ? [x - w / 2, top, z] : [x, top, z - w / 2], a: X ? [1, 0, 0] : [0, 0, 1], b: [0, -1, 0], w, h, k: 1, open: STACK / h });
+  if (typeof along === 'number') return blindAt(parent, M, [x, y, z], w, h, along, head); const X = along === 'x', top = y + h, n = Math.max(3, Math.round(h / .24)); note(parent, { o: X ? [x - w / 2, top, z] : [x, top, z - w / 2], a: X ? [1, 0, 0] : [0, 0, 1], b: [0, -1, 0], w, h, k: 1, open: STACK / h });
   mesh(cloth(1, n * 5, (u, v) => { const t = (u - .5) * w, d = Math.abs(Math.sin(v * n * Math.PI)) * .02; return { p: X ? [x + t, top - v * STACK, z + d] : [x + d, top - v * STACK, z + t], uv: [-v * (h - STACK), 2] }; }), M.drape, parent); X ? box(parent, head, w, .035, .05, x, top - .005, z) : box(parent, head, .05, .035, w, x, top - .005, z);
+}
+function blindAt(parent, M, [x, y, z], w, h, a, head) {
+  const c = Math.cos(a), s = Math.sin(a), top = y + h, n = Math.max(3, Math.round(h / .24)); note(parent, { o: [x - c * w / 2, top, z - s * w / 2], a: [c, 0, s], b: [0, -1, 0], w, h, k: 1, open: STACK / h });
+  mesh(cloth(1, n * 5, (u, v) => { const t = (u - .5) * w, d = Math.abs(Math.sin(v * n * Math.PI)) * .02; return { p: [x + c * t - s * d, top - v * STACK, z + s * t + c * d], uv: [-v * (h - STACK), 2] }; }), M.drape, parent); box(parent, head, w, .035, .05, x, top - .005, z).rotation.y = -a;
 }
 // The same under a rooflight, drawn down the slope from its upper edge
 export function roofBlind(parent, M, [x, y, z], w, h) {
@@ -84,22 +92,25 @@ export function poster(parent, M, print, x, y, z, w, h, r = 0, frame = M.black) 
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; parent.add(g); box(g, frame, w, h, .03, 0, -h / 2, 0); const m = mesh(new THREE.PlaneGeometry(w - .05, h - .05), M.white, g); m.position.z = .017; const p = mesh(new THREE.PlaneGeometry(w - .22, h - .22), print, g); p.position.z = .019; const u = p.geometry.attributes.uv, k = (w - .22) / (h - .22); for (let i = 0; i < u.count; i++) k < 1 ? u.setX(i, .5 + (u.getX(i) - .5) * k) : u.setY(i, .5 + (u.getY(i) - .5) / k);
 }
 
-function wallShape(w, h, openings, rise) {
+// A round-headed opening has arch: true; its height includes the arch
+function wallShape(w, h, openings, rise, outline) {
   const s = new THREE.Shape(); s.moveTo(0, 0);
-  for (const o of openings.filter(o => !o.y).sort((a, b) => a.x - b.x)) { s.lineTo(o.x, 0); s.lineTo(o.x, o.h); s.lineTo(o.x + o.w, o.h); s.lineTo(o.x + o.w, 0); }
-  s.lineTo(w, 0); if (h) s.lineTo(w, h); if (rise) s.lineTo(w / 2, h + rise); s.lineTo(0, h); s.closePath();
-  for (const o of openings.filter(o => o.y)) { const p = new THREE.Path(); p.moveTo(o.x, o.y); p.lineTo(o.x, o.y + o.h); p.lineTo(o.x + o.w, o.y + o.h); p.lineTo(o.x + o.w, o.y); p.closePath(); s.holes.push(p); }
+  for (const o of openings.filter(o => !o.y).sort((a, b) => a.x - b.x)) { s.lineTo(o.x, 0); if (o.arch) { s.lineTo(o.x, o.h - o.w / 2); s.absarc(o.x + o.w / 2, o.h - o.w / 2, o.w / 2, Math.PI, 0, true); } else { s.lineTo(o.x, o.h); s.lineTo(o.x + o.w, o.h); } s.lineTo(o.x + o.w, 0); }
+  if (outline) for (const p of outline) s.lineTo(...p); else {
+  s.lineTo(w, 0); if (h) s.lineTo(w, h); if (rise) s.lineTo(w / 2, h + rise); s.lineTo(0, h); } s.closePath();
+  for (const o of openings.filter(o => o.y)) { const p = new THREE.Path(); p.moveTo(o.x, o.y); if (o.arch) { p.lineTo(o.x, o.y + o.h - o.w / 2); p.absarc(o.x + o.w / 2, o.y + o.h - o.w / 2, o.w / 2, Math.PI, 0, true); } else { p.lineTo(o.x, o.y + o.h); p.lineTo(o.x + o.w, o.y + o.h); } p.lineTo(o.x + o.w, o.y); p.closePath(); s.holes.push(p); }
   return s;
 }
-export function wall(parent, M, a, b, y, h, openings = [], { rise = 0, outer = M.stone, inner = M.plaster, t = .3, style = 'cottage' } = {}) {
+export function wall(parent, M, a, b, y, h, openings = [], { rise = 0, outer = M.stone, inner = M.plaster, t = .3, style = 'cottage', outline } = {}) { // outline: the corners after (0, 0), for walls that are not rectangles. style can also be a function that fills an opening
   const g = new THREE.Group(), dx = b[0] - a[0], dz = b[1] - a[1], w = Math.hypot(dx, dz); g.position.set(a[0], y, a[1]); g.rotation.y = -Math.atan2(dz, dx); parent.add(g);
-  const s = wallShape(w, h, openings, rise);
+  const s = wallShape(w, h, openings, rise, outline);
   mesh(new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false }), outer, g).position.z = -t / 2;
   if (inner !== outer) mesh(new THREE.ExtrudeGeometry(s, { depth: .04, bevelEnabled: false }), inner, g).position.z = -t / 2 - .045;
-  for (const o of openings) if (o.kind !== 'gap') (style === 'modern' ? modernOpening : opening)(g, M, o, t);
+  for (const o of openings) if (o.kind !== 'gap') (typeof style === 'function' ? style : style === 'modern' ? modernOpening : opening)(g, M, o, t);
   return g;
 }
-const pane = (g, M, o, z = 0) => { const p = mesh(new THREE.PlaneGeometry(o.w, o.h), M.glass, g); p.position.set(o.x + o.w / 2, (o.y || 0) + o.h / 2, z); p.castShadow = false; };
+const round = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, (h - w) / 2); s.absarc(0, (h - w) / 2, w / 2, 0, Math.PI, false); s.closePath(); return new THREE.ShapeGeometry(s, 12); };
+export const pane = (g, M, o, z = 0) => { const p = mesh(o.arch ? round(o.w, o.h) : new THREE.PlaneGeometry(o.w, o.h), M.glass, g); p.position.set(o.x + o.w / 2, (o.y || 0) + o.h / 2, z); p.castShadow = false; };
 function opening(g, M, o, t) {
   const y = o.y || 0, f = .06, cx = o.x + o.w / 2;
   if (o.kind === 'door') { const M0 = M; M = { ...M, door: M0[o.paint || 'door'] };
@@ -121,7 +132,7 @@ function modernOpening(g, M, o, t) {
   bar(o.w, f, cx, y); const n = Math.max(1, Math.round(o.w / (o.step || 1.7))); for (let i = 1; i < n; i++) bar(f, o.h, o.x + o.w * i / n, y); pane(g, M, o, -.04);
 }
 export function slab(parent, mat, pts, origin, u, v, th = .16, holes = []) {
-  const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); for (const [a, b, c, d] of holes) sh.holes.push(new THREE.Path([[a, c], [a, d], [b, d], [b, c]].map(p => new THREE.Vector2(...p))));
+  const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); for (const q of holes) { const [a, b, c, d] = q; sh.holes.push(new THREE.Path((a.length ? q : [[a, c], [a, d], [b, d], [b, c]]).map(p => new THREE.Vector2(...p)))); } // a hole is a rectangle, or a list of corners
   const m = mesh(new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false }), mat, parent), n = new THREE.Vector3().crossVectors(u, v).normalize();
   m.matrixAutoUpdate = false; m.matrix.makeBasis(u, v, n).setPosition(...origin); m.matrix.decompose(m.position, m.quaternion, m.scale); return m;
 }

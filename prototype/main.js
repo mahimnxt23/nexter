@@ -16,14 +16,13 @@ import { sized, needs, Tally, bytes, forget, breathe, shut, ajar, pushOn, pictur
 import { housePic, progress, fresh, stage, EARTH } from './preload.js';
 import { HOMES as LIST, usd, sizeOf, route, homeAt } from './homes.js';
 import { land, direct, frame as globeFrame, place as putPin } from './landing.js';
-import country from './country.js';
-import italy from './italy.js';
+import MODELS from './catalog.json'; // what each home is, without the code that builds it: tools/pack.mjs writes this
 
-const MODELS = [country, italy], $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, S0 = THREE.MathUtils.smoothstep, wait = (s) => new Promise(r => setTimeout(r, s * 1000));
+const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, S0 = THREE.MathUtils.smoothstep, wait = (s) => new Promise(r => setTimeout(r, s * 1000));
 const renderer = new THREE.WebGLRenderer({ canvas: $('#stage'), antialias: false, powerPreference: 'high-performance' });
 renderer.debug.checkShaderErrors = location.hash === '#check'; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.AgXToneMapping;
 const LOW = .62, TOP = Math.min(devicePixelRatio, 1.5); let ratio = TOP, mode = 'globe', home = null, W = null;
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .4, 7000), M = materials(), globe = new Globe(MODELS), bank = new CloudBank();
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .4, 7000), M = materials(), globe = new Globe(), bank = new CloudBank();
 
 globe.frame = globeFrame; globe.still = calm; for (const m of MODELS) m.slug = LIST.find(h => h.id === m.id).slug;
 
@@ -46,7 +45,7 @@ function setTime(t) {
   const d = new THREE.Vector3(Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e)), c = home ? home.centre : [0, 0, 0]; SU.sunPosition.value.set(Math.cos(az) * Math.cos(se), Math.sin(se), Math.sin(az) * Math.cos(se));
   const low = S0(e, .02, .55), dusk = 1 - S0(e, .0, .22); sun.color.set('#ff8f45').lerp(col.set('#fff1dc'), Math.pow(low, .6)); sun.intensity = moon ? .55 : 6.2 * S0(e, -.01, .3); if (moon) sun.color.set('#9fb9ff');
   sun.target.position.set(c[0], 0, c[2]); sun.position.copy(sun.target.position).addScaledVector(d.y < .06 ? d.clone().setY(.06).normalize() : d, 90);
-  look.gain.value = moon ? .3 : .27 + .3 * dusk; look.night.value.set('#15203a').multiplyScalar(moon ? .8 : S0(t, 19.2, 20.6) * .8); glow = Math.max(S0(t, 17.6, 19.6), 1 - S0(t, 5.6, 7)); bounce.material.color.set(home?.id === 'italy' ? '#a79a7c' : '#6f7a48').multiplyScalar(moon ? .03 : .05 + .75 * S0(e, 0, .6));
+  look.gain.value = moon ? .3 : .27 + .3 * dusk; look.night.value.set('#15203a').multiplyScalar(moon ? .8 : S0(t, 19.2, 20.6) * .8); glow = Math.max(S0(t, 17.6, 19.6), 1 - S0(t, 5.6, 7)); bounce.material.color.set(home?.bounce || '#6f7a48').multiplyScalar(moon ? .03 : .05 + .75 * S0(e, 0, .6));
   renderer.toneMappingExposure = 1.12 + .45 * dusk + (moon ? .5 : 0); applyGlow(); renderer.shadowMap.needsUpdate = true; dirty = true; panoLight();
   const h = Math.floor(t), m = Math.floor((t - h) * 4) * 15; $('#clock').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); $('#time').classList.toggle('night', t > 20 || t < 5.8);
 }
@@ -59,10 +58,10 @@ const fogNow = () => scene.fog.color.copy(navy).lerp(haze, look.sky.value);
 const applyGlow = () => { for (const m of W?.lampMats || []) m.emissiveIntensity = m.name === 'fire' ? 2.5 : glow * ({ room: 1.5, drape: .42 }[m.name] || 3.2); if (home) { lamp.on.value = glow * 1.15; lamp.out.value = lamp.on.value * (1 - .8 * drawnShut.value); lamp.at.value.forEach((l, i) => { const q = home.lights[i]; q ? l.set(q[0], q[1] + W.house.position.y, q[2], q[3]) : l.set(0, 0, 0, 0); }); } };
 
 // ---------- Building a home
-const SHELL = /^(stone[23]?|quoin|roof|stucco|cedar|terracotta|clay|lime[1-4])$/, TINY = /apple|lemon|croissant|tea_set|bottles|brass_|bowl|cutting|kettle|vase|mirror|pillows|desk_lamp/; // solid outer parts; things too small to see from the air
+const SHELL = /^(stone[23]?|quoin|roof|stucco|cedar|terracotta|clay|lime[1-4]|siding[2-5]?|batten|shingle2?|ledge|rubble|barn2?|render|ochrewall)$/, TINY = /apple|lemon|croissant|tea_set|bottles|brass_|bowl|cutting|kettle|vase|mirror|pillows|desk_lamp/; // solid outer parts; things too small to see from the air
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), cache = {}, model = (k) => cache[k] ||= bytes('/models/' + k + '.glb').then(async b => { await breathe(); return b.arrayBuffer(); }).then(b => gltf.parseAsync(b, '')).then(g => { g.scene.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const m = o.material; if (/^leaf/.test(m.name)) leafy(o, k); else { if (m.transparent || m.alphaTest) { m.transparent = false; m.alphaTest = .45; } if (/^bark/.test(m.name)) m.roughness = .95; if (k === 'covered_car') m.color.setScalar(3); } veil(m); }); return g.scene; });
 function leafy(o, k) {
-  const m = o.material; m.transparent = false; m.depthWrite = true; m.alphaTest = .36; m.side = THREE.DoubleSide; m.map.colorSpace = THREE.NoColorSpace; m.map.needsUpdate = true; m.roughness = .62; m.color.set({ island_tree_01: '#dfe6cf', tree_small_02: '#e4ead0', jacaranda_tree: '#d5e0c4' }[k]).multiplyScalar(1.5);
+  const m = o.material; m.transparent = false; m.depthWrite = true; m.alphaTest = .36; m.side = THREE.DoubleSide; m.map.colorSpace = THREE.NoColorSpace; m.map.needsUpdate = true; m.roughness = .62; m.color.set({ island_tree_01: '#dfe6cf', tree_small_02: '#e4ead0', jacaranda_tree: '#d5e0c4', fir_tree_01: '#9fc983', fir_tree_02: '#9fc983' }[k]).multiplyScalar(1.5);
   const g = o.geometry, p = g.attributes.position, n = g.attributes.normal, a = new Float32Array(p.count * 3), v = new THREE.Vector3(), q = new THREE.Vector3(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); c.y -= (g.boundingBox.max.y - g.boundingBox.min.y) * .25;
   for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(n, i).normalize(); v.fromBufferAttribute(p, i).sub(c).normalize().multiplyScalar(1.3).add(q).normalize().toArray(a, i * 3); } g.setAttribute('normal', new THREE.BufferAttribute(a, 3));
   m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\nreflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.9,1.,.35)*pow(max(dot(-geometryViewDir,directionalLights[0].direction),0.),3.)*.22;\n#endif'); };
@@ -81,8 +80,8 @@ const make = (h) => built[h.id] ||= (async () => {
   const macro = await pic('/homes/' + h.id + '_ground.webp'); macro.wrapS = macro.wrapT = THREE.MirroredRepeatWrapping; macro.anisotropy = 4; const lawn = await (macros.lawn ||= pic('/tex/leafy_grass_diff.webp')); lawn.wrapS = lawn.wrapT = THREE.RepeatWrapping; lawn.anisotropy = 4;
   g.add(groundMesh(d.ground, macro, lawn), grassMesh(d.grass, innerWidth < 800 ? 3500 : 9000)); for (const f of d.far) g.add(farMesh(f, await (macros[f.k] ||= pic('/sprites/' + f.k + '.webp'))));
   if (h.sea != null) { const s = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), M.sea); const u = s.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 9000, u.getY(i) * 9000); s.position.y = h.sea; g.add(s); } T.at(.15);
-  g.traverse(o => { if (o.isMesh && /^(stone|quoin|roof|stucco|terracotta|clay|lime[1-4])$/.test(o.name) || o.name === 'frame' && o.parent === st.top) o.material.userData.outside = true; if (o.isMesh && !o.material.isShaderMaterial) veil(o.material); if (/^(asphalt|gravel|line)$/.test(o.material?.name)) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = o.material.name === 'line' ? -4 : -2; o.material.polygonOffsetUnits = -2; } });
-  const jobs = [...h.trees.map(([m, x, z, s, r]) => ({ m, p: [x, h.height(x, z) - .06, z], r, s, f: 'site' })), ...h.furniture], extra = { low: new THREE.Group(), up: new THREE.Group(), site: g }, small2 = {}; for (const e of [extra.low, extra.up]) e.name = 'extra'; st.low.add(extra.low); st.up.add(extra.up); st.up.userData.extra = extra.up; let n = 0;
+  g.traverse(o => { if (o.isMesh && /^(stone|quoin|roof|stucco|terracotta|clay|lime[1-4]|siding[2-5]?|batten|shingle2?|render|ochrewall|leadroof|sheet)$/.test(o.name) || o.name === 'frame' && o.parent === st.top) o.material.userData.outside = true; if (o.isMesh && !o.material.isShaderMaterial) veil(o.material); if (/^(asphalt|gravel|line)$/.test(o.material?.name)) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = o.material.name === 'line' ? -4 : -2; o.material.polygonOffsetUnits = -2; } });
+  const jobs = [...h.trees.map(([m, x, z, s, r, y]) => ({ m, p: [x, y, z], r, s, f: 'site' })), ...h.furniture], extra = { low: new THREE.Group(), up: new THREE.Group(), site: g }, small2 = {}; for (const e of [extra.low, extra.up]) e.name = 'extra'; st.low.add(extra.low); st.up.add(extra.up); st.up.userData.extra = extra.up; let n = 0;
   for (const k of new Set(jobs.map(j => j.m))) { const src = await model(k); await breathe(); for (const f of ['low', 'up', 'site']) { const js = jobs.filter(j => j.m === k && j.f === f); if (!js.length) continue; n += js.length; let into = extra[f]; if (TINY.test(k) && f !== 'site') { if (!small2[f]) { small2[f] = new THREE.Group(); into.add(small2[f]); } into = small2[f]; }
       const put = (o, j) => { o.position.set(...j.p); o.rotation.y = j.r; o.scale.setScalar(j.s); return o; }; if (js.length < 2 || /tree/.test(k)) { for (const j of js) into.add(put(src.clone(), j)); continue; }
       const spots = js.map(j => { const o = put(new THREE.Object3D(), j); o.updateMatrix(); return o.matrix; }); src.updateMatrixWorld(true); src.traverse(q => { if (!q.isMesh) return; const im = new THREE.InstancedMesh(q.geometry, q.material, js.length); spots.forEach((m, i) => im.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, q.matrixWorld))); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; into.add(im); }); } T.at(.15 + .25 * n / jobs.length); }
@@ -98,7 +97,7 @@ async function prime(g, T) {
 }
 async function select(h) {
   const w = await make(h); if (W) W.g.visible = false; W = w; home = h; w.g.visible = true; shown.up = shown.top = 1; applyStorey('up'); applyStorey('top'); reveal.C.value.set(h.centre[0], 0, h.centre[2]); { const s = sun.shadow.camera, k = h.shade || 27; if (s.right !== k) { Object.assign(s, { left: -k, right: k, top: k, bottom: -k, far: 190 }); s.updateProjectionMatrix(); } } drawnShut.value = drawnAt(state.t); setTime(state.t);
-  $('#hName').textContent = h.name; $('#hBlurb').textContent = h.blurb; $('#hCountry').textContent = h.country; $('#hRooms').textContent = h.rooms; $('#hBeds').textContent = LIST.find(l => l.id === h.id).beds; $('#hArea').textContent = h.area + ' m²'; $('#hPrice').textContent = usd(h.price); $('.plate').setAttribute('aria-label', h.name); $('#stage').setAttribute('aria-label', '3D model of the ' + h.name); roomButtons();
+  $('#hName').textContent = h.name; $('#hBlurb').textContent = h.blurb; $('#hCountry').textContent = h.country; $('#hRooms').textContent = h.rooms; $('#hBeds').textContent = LIST.find(l => l.id === h.id).beds; $('#hArea').textContent = h.area.toLocaleString('en-US') + ' m²'; $('#hPrice').textContent = usd(h.price); $('.plate').setAttribute('aria-label', h.name); $('#stage').setAttribute('aria-label', '3D model of the ' + h.name); roomButtons();
 }
 
 // ---------- Storeys
@@ -138,7 +137,7 @@ const centre = new THREE.Vector3(), tgt = new THREE.Vector3(), pt = new THREE.Ve
 const narrow = () => (camera.aspect < 1 ? 1.75 : camera.aspect < 1.4 ? 1.2 : 1);
 function path(t, out) { const o = home.orbit, a = o.start + t * Math.PI * 2 / 62, back = .5 - .5 * Math.sin(a - .3), r = (o.r + 2.5 * Math.sin(a * 2 + .6)) * narrow(); centre.set(...home.centre); return out.set(centre.x + Math.cos(a) * r, o.low + (o.high - o.low) * back + (narrow() - 1) * 7, centre.z + Math.sin(a) * r); }
 const shift = () => { const w = innerWidth, h = innerHeight, p = room || mode === 'globe' ? 0 : $('.plate').offsetHeight * .34; camera.setViewOffset(w, h, 0, p, w, h); };
-function outerLimits() { ctl.enableZoom = true; ctl.minDistance = 13; ctl.maxDistance = 46 * narrow(); ctl.minPolarAngle = .15; ctl.maxPolarAngle = 1.47; ctl.rotateSpeed = .6; camera.near = .4; camera.updateProjectionMatrix(); }
+function outerLimits() { ctl.enableZoom = true; ctl.minDistance = 13; ctl.maxDistance = (home?.reach || 46) * narrow(); ctl.minPolarAngle = .15; ctl.maxPolarAngle = 1.47; ctl.rotateSpeed = .6; camera.near = .4; camera.updateProjectionMatrix(); }
 function roomLimits() { ctl.enableZoom = false; ctl.minDistance = 0; ctl.maxDistance = 1; ctl.minPolarAngle = .75; ctl.maxPolarAngle = 2.3; ctl.rotateSpeed = -.32; }
 function fly(pos, look, dur, done) {
   busy = true; ctl.enabled = false; gsap.killTweensOf(camera.position); gsap.killTweensOf(tgt); if (calm) dur = .01;
@@ -156,15 +155,15 @@ function rest(dur = 1.7) { moved = false; atRest(pt); fly(pt.toArray(), centre.t
 function missing() { $('#roomNote').textContent = 'This room did not load. Pick it again to retry.'; $('#roomNote').hidden = false; }
 // Tell the room picture where the curtains hang
 function hang(r, cam) {
-  const y = W.house.position.y, l = W.drapes.filter(d => r.id === 'pool' || (d.in === 'low') === (r.storey === 'low')).map(d => ({ d, q: Math.hypot(d.o[0] + d.a[0] * d.w / 2 - cam[0], d.o[2] + d.a[2] * d.w / 2 - cam[2]) })).sort((p, q) => p.q - q.q).slice(0, 16); RU.n.value = l.length; RU.outside.value = r.id === 'pool' ? 1 : 0; RU.eye.value.set(...cam);
+  const y = W.house.position.y, l = W.drapes.filter(d => r.out || (d.in === 'low') === (r.storey === 'low')).map(d => ({ d, q: Math.hypot(d.o[0] + d.a[0] * d.w / 2 - cam[0], d.o[2] + d.a[2] * d.w / 2 - cam[2]) })).sort((p, q) => p.q - q.q).slice(0, 16); RU.n.value = l.length; RU.outside.value = r.out ? 1 : 0; RU.eye.value.set(...cam);
   l.forEach(({ d }, i) => { RU.O.value[i].set(d.o[0], d.o[1] + y, d.o[2]); RU.A.value[i].set(...d.a, d.w); RU.B.value[i].set(...d.b, d.h); RU.K.value[i].set(d.k, d.open); });
 }
 function enter(r) {
-  finish(); const inRoom = room, my = ++token; view = 'inside'; room = r; document.body.classList.add('in-room'); const id = home.id, y = r.id === 'pool' ? 0 : W.house.position.y, cam = [r.cam[0], r.cam[1] + y, r.cam[2]], lookAt = [r.look[0], r.look[1] + y, r.look[2]], end = new THREE.Vector3(...lookAt).sub(new THREE.Vector3(...cam)).normalize().multiplyScalar(.1).add(new THREE.Vector3(...cam));
+  finish(); const inRoom = room, my = ++token; view = 'inside'; room = r; document.body.classList.add('in-room'); const id = home.id, y = r.out ? 0 : W.house.position.y, cam = [r.cam[0], r.cam[1] + y, r.cam[2]], lookAt = [r.look[0], r.look[1] + y, r.look[2]], end = new THREE.Vector3(...lookAt).sub(new THREE.Vector3(...cam)).normalize().multiplyScalar(.1).add(new THREE.Vector3(...cam));
   r.key = id + r.id; const pics = pair(id, r.id), rough = pair(id, r.id, 1); let got = false; pics.then(() => { got = true; }, () => {}); rough.catch(() => {}); const put = ([a, b, s]) => { RU.a.value = a; RU.b.value = b; RU.s.value = s; hang(r, cam); wake(); }, sharpen = () => { if (got) return; roomLoad(r, true); pics.then(p => { if (my === token) put(p); }, () => { if (my === token) $('#roomNote').textContent = 'This picture did not load. Pick the room again to retry.'; }).finally(() => { if (my === token) roomLoad(r, false); }); }; $('#roomNote').textContent = 'Drag to look around, scroll to zoom'; roomLoad(r, false); const settle = () => { roomLimits(); camera.position.set(...cam); ctl.target.copy(end); tgt.copy(end); ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true; };
   camera.near = .06; ctl.minDistance = 0; fov(camera.aspect < 1 ? 76 : 60); shift();
-  if (inRoom && RU.o.value > .9) { busy = true; Promise.all([Promise.race([pics, rough]), gsap.to(RU.blink, { value: 0, duration: calm ? .01 : .35 })]).then(async ([p]) => { if (my !== token) { RU.blink.value = 1; return; } put(got ? await pics : p); sharpen(); busy = false; ctl.enabled = true; settle(); open(r.storey, .01); gsap.to(RU.blink, { value: 1, duration: calm ? .01 : .5 }); }).catch(() => { if (my !== token) return; gsap.killTweensOf(RU.blink); RU.blink.value = 1; busy = false; ctl.enabled = true; missing(); }); syncButtons(); return; }
-  open(r.storey, .9);
+  if (inRoom && RU.o.value > .9) { busy = true; Promise.all([Promise.race([pics, rough]), gsap.to(RU.blink, { value: 0, duration: calm ? .01 : .35 })]).then(async ([p]) => { if (my !== token) { RU.blink.value = 1; return; } put(got ? await pics : p); sharpen(); busy = false; ctl.enabled = true; settle(); open(r.out ? 'all' : r.storey, .01); gsap.to(RU.blink, { value: 1, duration: calm ? .01 : .5 }); }).catch(() => { if (my !== token) return; gsap.killTweensOf(RU.blink); RU.blink.value = 1; busy = false; ctl.enabled = true; missing(); }); syncButtons(); return; }
+  open(r.out ? 'all' : r.storey, .9);
   fly(cam, lookAt, 2.4, async () => { settle(); try { const p = await Promise.race([pics, rough]); if (my !== token) return; put(got ? await pics : p); sharpen(); gsap.to(RU.o, { value: 1, duration: calm ? .01 : .9 }); $('#roomNote').hidden = false; } catch { if (my === token) missing(); } }); syncButtons();
 }
 ctl.addEventListener('start', () => { $('#roomNote').hidden = !room; if (view === 'drone' && !moved) { moved = true; syncButtons(); } });
@@ -200,8 +199,8 @@ let fx, late = false; const effects = () => fx ||= (async () => {
   go(small, stageFor(quads)); go(small, envScene); go(small, bank.scene); go(null, stageFor([smooth.material])); go(null, bank.out); go(null, roomScene, camera); await Promise.all(jobs); mark('effects'); if (!late) { await breathe(0); firstLight(); }
 })();
 const firstLight = () => { if (!scene.environment) { setTime(state.t); refreshEnv(); } };
-let earth, places; const loadGlobe = () => earth ||= Promise.all([globe.load(renderer, ['day', 'night', 'cloud']), renderer.compileAsync(globe.scene, globe.camera)]).catch((e) => { earth = null; throw e; });
-const loadPlaces = () => places ||= globe.load(renderer, ['p0', 'p1']).then(() => { gsap.to(globe.u.near, { value: 1, duration: frozen ? .01 : .8 }); }).catch(() => { places = null; }); // close-ups; the globe manages without them
+let earth, places = null; const loadGlobe = () => earth ||= Promise.all([globe.load(renderer, ['day', 'night', 'cloud']), renderer.compileAsync(globe.scene, globe.camera)]).catch((e) => { earth = null; throw e; });
+const loadPlace = (h) => places = globe.closeUp(renderer, h, where, frozen).catch(() => {}); // a close-up; the globe manages without it
 // Resolves once the picture runs evenly
 const steady = () => new Promise(r => { let ok = 0, l = performance.now(); const end = l + 1500; (function look() { requestAnimationFrame(() => { const n = performance.now(); ok = n - l < 30 ? ok + 1 : 0; l = n; ok >= 6 || n > end ? r() : look(); }); })(); });
 const tune = async () => { if (!tuned) { tuned = true; await warm(); } };
@@ -209,14 +208,13 @@ const fly2 = (h) => visit(MODELS.find(m => m.id === h.id)); // what choosing a h
 async function start() {
   await sized; const box = $('#intro'), h = direct && MODELS.find(m => m.id === direct.id); ui(false);
   if (h) { // a shared link goes straight to its home
-    const T = tallyOf(h); T.fn = (v) => progress(box, .04 + .96 * v, stage(v)); T.expect(needs(h.id)).catch(() => {}); await effects(); await make(h); await select(h); await tune(); progress(box, 1); await breathe(0); where = h; visited.add(h.id); mode = 'home'; globeOn = true; address(h); drawHome(true); ui(true); shift(); box.classList.add('gone', 'open'); setTimeout(() => { box.hidden = true; }, 1200); results(); loadGlobe().then(loadPlaces).catch(() => {}); return;
+    const T = tallyOf(h); T.fn = (v) => progress(box, .04 + .96 * v, stage(v)); T.expect(needs(h.id)).catch(() => {}); await effects(); await make(h); await select(h); await tune(); progress(box, 1); await breathe(0); where = h; visited.add(h.id); mode = 'home'; globeOn = true; address(h); drawHome(true); ui(true); shift(); box.classList.add('gone', 'open'); setTimeout(() => { box.hidden = true; }, 1200); results(); loadGlobe().then(() => loadPlace(h)).catch(() => {}); return;
   }
   const G = new Tally(.65, (v) => { if (!box.hidden) progress(box, .12 + .88 * v, v < .65 ? 'Unrolling the map' : 'Setting the globe turning'); }), ready = effects(); ready.catch(() => {});
   await G.expect(EARTH); await loadGlobe(); mark('globe'); G.at(.4); await Promise.race([ready, wait(1.2)]); late = true; G.at(.75); size(); globeOn = true; await Promise.all([steady(), Promise.race([document.fonts.ready, wait(.6)])]); mark('steady'); ui(true); results();
   const w = land.ready(fly2); if (w) { progress(box, 1); box.classList.add('open', 'gone'); setTimeout(() => { box.hidden = true; }, 1000); visit(MODELS.find(m => m.id === w.id)); return; }
-  if (land.covered) { G.at(1); await wait(.45); if (land.covered) globe.arrive(); land.uncover(); mark('open'); } await wait(3.4); if (!going) loadPlaces();
-}
-land.near((h) => { if (!globeOn || going) return; if (land.top()) { sized.then(() => tallyOf(h).expect(needs(h.id))).catch(() => {}); return; } make(MODELS.find(m => m.id === h.id)).catch(() => lost(MODELS.find(m => m.id === h.id))); });
+  if (land.covered) { G.at(1); await wait(.45); if (land.covered) globe.arrive(); land.uncover(); mark('open'); }}
+land.near((h) => { if (!globeOn || going) return; if (land.top()) { sized.then(() => tallyOf(h).expect(needs(h.id))).catch(() => {}); return; } const m = MODELS.find(m => m.id === h.id); make(m).then(() => tidy(m)).catch(() => lost(m)); });
 // The globe has turned to the home. If the home is not ready, the picture stands still while the heavy work is done, with a ring that the browser moves by itself
 let frozen = false; const at4 = new THREE.Vector3();
 async function hold(h, ready) {
@@ -224,16 +222,23 @@ async function hold(h, ready) {
   const b = $('#beacon'); globe.spot(dirOf(h.lat, h.lon), innerWidth, innerHeight, at4); b.style.left = at4.x + 'px'; b.style.top = at4.y + 'px'; await new Promise(requestAnimationFrame); b.hidden = false; frozen = true; pushOn(true); await ready; pushOn(false); await steady(); b.hidden = true; frozen = false; if (places) await places;
 }
 const lost = (h) => { delete built[h.id]; delete tallies[h.id]; };
+// Only the last few homes stay in graphics memory. An older one is let go and built again if the visitor returns
+let recent = []; const KEEP = 3;
+const parts = (g) => { const s = new Set(); g.traverse(o => { if (!o.isMesh && !o.isLine) return; s.add(o.geometry); s.add(o.material); for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap']) if (o.material[k]) s.add(o.material[k]); }); return s; };
+async function tidy(h) {
+  recent = [h, ...recent.filter(q => q !== h)]; const extra = recent.slice(KEEP).filter(q => q !== home && q !== where); if (!extra.length || going) return; recent = recent.filter(q => !extra.includes(q));
+  const kept = new Set(); for (const q of recent) for (const p of parts((await built[q.id]).g)) kept.add(p); for (const q of extra) { const w = await built[q.id]; if (!w || w === W) continue; lost(q); scene.remove(w.g); for (const p of parts(w.g)) if (!kept.has(p)) p.dispose(); w.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); }
+}
 // Fly to a home, from the first page or from another home
 async function visit(h, push = true) {
   if (going || h === where) return; going = true; finish(); const from = where, load = $('#placeLoad'), T = tallyOf(h); let ok = true; ui(false); land.leave(); address(h, push); place(h, true); fresh(load); T.fn = (v) => progress(load, v, stage(v)); if (!calm) shut();
   const w = make(h).then(async () => { if (!from) { await select(h); await tune(); } }).catch((e) => { console.warn(String(e)); ok = false; lost(h); }), waits = setTimeout(() => { T.fn(T.value); load.hidden = T.value >= 1; }, calm ? 100 : 1500); w.then(() => { clearTimeout(waits); load.hidden = true; });
   if (calm) await w; else {
     if (from) { place(null, false); leaveRoom(); await clouds(1, .8); await loadGlobe().catch(() => {}); mode = 'globe'; globe.leave(from); place(h, true); clouds(0, 1); }
-    const set = Promise.all([w, loadPlaces()]), there = () => hold(h, set), tl = from ? globe.cross(h, there) : globe.visit(h, there, innerWidth, innerHeight), pace = flown++ ? 1.5 : 1; tl.timeScale(pace); skip = () => { tl.timeScale(9); $('#skip').hidden = true; }; $('#skip').hidden = false; await new Promise(r => tl.call(r, null, 4.2)); $('#skip').hidden = true; await clouds(1, .75 / pace); tl.kill();
+    const set = Promise.all([w, loadPlace(h)]), there = () => hold(h, set), tl = from ? globe.cross(h, there) : globe.visit(h, there, innerWidth, innerHeight), pace = flown++ ? 1.5 : 1; tl.timeScale(pace); skip = () => { tl.timeScale(9); $('#skip').hidden = true; }; $('#skip').hidden = false; await new Promise(r => tl.call(r, null, 4.2)); $('#skip').hidden = true; await clouds(1, .75 / pace); tl.kill();
   }
   if (!ok) { going = false; if (from) { mode = 'home'; address(from, true); ui(true); setView('drone'); } else { going = true; await toFirst(h); going = false; } $('#place').textContent = h.place + ' did not load. Try again in a moment.'; $('#place').classList.add('on', 'bad'); setTimeout(() => { if (!going) $('#place').classList.remove('on'); }, 6000); clouds(0, 1.5); results(); return; }
-  await select(h); place(h, false); where = h; mode = 'home'; shift(); drawHome(true, visited.has(h.id)); visited.add(h.id); if (!calm) await wait(.12); ui(true); shift(); clouds(0, 1.5); going = false; results(); $('#hName').focus({ preventScroll: true, focusVisible: false }); follow();
+  await select(h); place(h, false); where = h; mode = 'home'; shift(); drawHome(true, visited.has(h.id)); visited.add(h.id); if (!calm) await wait(.12); ui(true); shift(); clouds(0, 1.5); going = false; tidy(h).catch(() => {}); results(); $('#hName').focus({ preventScroll: true, focusVisible: false }); follow();
 }
 // Back to the first page, the arrival in reverse: the house turns back into its drawing (if it was drawn on the way in) while the camera rises through the clouds, the globe draws away, and the page fades in as it settles
 function rewind(fast) {
@@ -351,7 +356,7 @@ function frame(now) {
     const gliding = curtainsMove(dt), swap = RU.o.value < .999 && stepAside(dt), turned = !was.equals(camera.matrixWorld) || !wasP.equals(camera.projectionMatrix); if (gliding || swap || turned || dirty || renderer.shadowMap.needsUpdate || P.value > .001 || changing()) wake(); was.copy(camera.matrixWorld); wasP.copy(camera.projectionMatrix);
     const live = now < hot, still = !live && !crisp && !room; if (!live && !still && !(W.water && !room && now - wet > 60)) return; wet = now; frames++; air += dt;
     if (live && crisp) { crisp = false; if (ratio < TOP) size(); } else if (still) { crisp = true; if (ratio < TOP) size(); } // a resting picture is drawn once at full sharpness
-    if (dirty && now > envDue) { envDue = now + 120; refreshEnv(); } sky.position.copy(camera.position); if (W.water) { M.water.normalMap.offset.set(air * .018, air * .025); M.sea.normalMap.offset.set(air * .006, air * .01); } SU.time.value = air;
+    if (dirty && now > envDue) { envDue = now + 120; refreshEnv(); } sky.position.copy(camera.position); if (W.water || home?.sea != null) { M.water.normalMap.offset.set(air * .018, air * .025); M.sea.normalMap.offset.set(air * .006, air * .01); } SU.time.value = air;
     for (const t of W.tiny) t.visible = shown.top < .99; if (RU.o.value < .999) { grade.uniforms.toneMappingExposure.value = renderer.toneMappingExposure; if (crisp) composer.render(); else { timed(() => composer.render()); pace(); } } if (RU.o.value > .001) { ball.position.copy(camera.position); const a = renderer.autoClear; renderer.autoClear = false; renderer.render(roomScene, camera); renderer.autoClear = a; }
   }
   bank.render(renderer, dt, w, h);

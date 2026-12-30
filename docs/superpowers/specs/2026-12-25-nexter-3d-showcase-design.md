@@ -80,7 +80,7 @@ Drone footage of real places. Each house stands in its own landscape at full sca
 ### Home (`/`)
 
 1. **Opening.** Headline, one button and a slowly turning globe with a pin for each home. A short preloader covers the page until the globe is turning, so nobody sees it stand still and then start. The globe can be turned by dragging.
-2. **Homes.** Every home is a card with its picture, place, facts and price. Pointing at a card shows the home at dusk. Homes that are not built yet appear as line drawings marked "Coming soon". Filters: country (dropdown), minimum rooms (stepper), price (two-handle slider), favourites only (tick box). No matches shows a message and a reset button.
+2. **Homes.** Every home is a card with its picture, place, facts and price. Pointing at a card shows the home at dusk. Filters: country (dropdown), minimum rooms (stepper), price (two-handle slider), favourites only (tick box). No matches shows a message and a reset button.
 3. **Why Nexter.** The six existing feature topics, with real copy.
 4. **Story.** Renders of our own houses layered with depth.
 5. **Realtors.** The three existing names with illustrated portraits; each is assigned two houses.
@@ -125,7 +125,7 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 | Majestic Palace House | `palace-house` | Germany, 18 rooms, 4230 m², $9,500,000 | Yellow façade, corner towers with steep dark roofs, arched windows, hedges | Entrance hall, ballroom, kitchen, library, dining room, royal bedroom, bathroom |
 | Modern Family Apartment | `family-apartment` | Italy, 3 rooms, 180 m², $600,000 | White volumes, black frames, glass balcony, pool terrace above the sea | Living, kitchen, bedroom, bathroom, poolside |
 
-**Surroundings.** No two houses share a setting, and not every house has trees around it. The first two are built in the prototype; the rest are proposals. **(call)**
+**Surroundings.** No two houses share a setting, and not every house has trees around it. All six are built in the prototype.
 
 | House | Setting |
 |---|---|
@@ -142,7 +142,7 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 
 **Windows and curtains.** Every window of a lived-in room, on every floor, has curtains or a blind; garages do not. They are open by day, close as the lamps come on (about 17:45 to 19:15) and open again after sunrise (about 5:45 to 7:00), in the outside, plan and room views alike. They glide when the time jumps, and closed fabric glows softly from outside. Lit windows of neighbouring houses close too. Light may only enter a room through a window the visitor can see in that room.
 
-**Bedrooms.** The number of bedrooms is shown with the other facts wherever a home is listed. Cozy Country House and Modern Family Apartment have one each.
+**Bedrooms.** The number of bedrooms is shown with the other facts wherever a home is listed. Cozy Country House and Modern Family Apartment have one each, the palace six and the others two.
 
 **Neighbours.** No home stands alone. Neighbouring houses use the same materials and care as the home, with real windows, chimneys, gardens and walls, but are never entered. They stand along the same road as the home. Dry-stone walls are about 1.35 m high and the rendered Italian walls about 2.45 m. A pool is always screened: closed boards to 2.7 m, a tall hedge toward the nearest neighbour, frosted glass on the open side, and no neighbour's window facing it. A script checks the sight lines from the road, the neighbours' windows and the open side.
 
@@ -200,7 +200,7 @@ Measured on a production build with a mid-range phone profile:
 
 - Materials, plants and furniture: Poly Haven, CC0.
 - Earth pictures: NASA Blue Marble and night lights, public domain; NASA is credited and its logo is not used.
-- Room pictures: rendered by us with Blender Cycles. The render scripts are committed; Blender and the original downloads are not.
+- Room pictures: rendered by us with Blender Cycles. Blender, the render scripts and the original downloads are not in the repository.
 - Sources are listed in the README.
 
 ## Testing

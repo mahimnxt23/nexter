@@ -45,7 +45,7 @@ export function groundGeo(home) {
 export function groundMesh(g, macro, d) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, map: macro }); m.onBeforeCompile = (s) => {
     s.uniforms.gD = { value: d }; s.vertexShader = 'varying vec3 vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position;');
-    s.fragmentShader = 'varying vec3 vG;uniform sampler2D gD;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec2 gq=vG.xz;vec3 gA=textureLod(gD,vec2(.5),10.).rgb;vec3 g1=texture2D(gD,gq/2.2).rgb/gA,g2=texture2D(gD,vec2(gq.y,-gq.x)/9.7).rgb/gA,g3=texture2D(gD,gq/47.).rgb/gA;float gF=smoothstep(140.,20.,length(vViewPosition));diffuseColor.rgb*=texture2D(map,gq/1200.+.5).rgb*mix(vec3(1.),g1,.65*gF)*mix(vec3(1.),g2,.38)*mix(vec3(1.),g3,.5);');
+    s.fragmentShader = 'varying vec3 vG;uniform sampler2D gD;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec2 gq=vG.xz;vec3 gA=textureLod(gD,vec2(.5),10.).rgb;vec3 g1=texture2D(gD,gq/2.2).rgb/gA,g2=texture2D(gD,vec2(gq.y,-gq.x)/9.7).rgb/gA,g3=texture2D(gD,gq/47.).rgb/gA;float gF=smoothstep(140.,20.,length(vViewPosition));diffuseColor.rgb*=texture2D(map,vec2(gq.x,-gq.y)/1200.+.5).rgb*mix(vec3(1.),g1,.65*gF)*mix(vec3(1.),g2,.38)*mix(vec3(1.),g3,.5);');
   };
   const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.name = 'ground'; m.userData.ground = true; return o;
 }
@@ -56,8 +56,8 @@ export function grassGeo() {
   return g;
 }
 export function grassSpots(home, count) {
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), dry = home.id === 'italy', mats = new Float32Array(count * 16), cols = new Float32Array(count * 3); let n = 0;
-  for (let i = 0; i < count * 6 && n < count; i++) { const a = rnd(0, 6.283), r = 4 + rnd() ** .7 * 24, x = home.centre[0] + Math.cos(a) * r, z = home.centre[2] + Math.sin(a) * r; if (home.mask(x, z)) continue; const s = rnd(.7, 1.5); M.compose(new THREE.Vector3(x, home.height(x, z) - .01, z), q.setFromAxisAngle(up, rnd(0, 6.28)), new THREE.Vector3(s, s * rnd(.7, 1.3), s)); M.toArray(mats, n * 16); c.set(dry ? '#8d8a4a' : '#75893f').lerp(tint(dry ? '#b9a866' : '#94a052'), rnd()).multiplyScalar(rnd(.7, 1.05)); c.toArray(cols, n++ * 3); }
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), [g0, g1] = home.grass || ['#75893f', '#94a052'], [near, wide] = home.lawn || [4, 24], mats = new Float32Array(count * 16), cols = new Float32Array(count * 3); let n = 0;
+  for (let i = 0; i < count * 6 && n < count; i++) { const a = rnd(0, 6.283), r = near + rnd() ** .7 * wide, x = home.centre[0] + Math.cos(a) * r, z = home.centre[2] + Math.sin(a) * r; if (home.mask(x, z)) continue; const s = rnd(.7, 1.5); M.compose(new THREE.Vector3(x, home.height(x, z) - .01, z), q.setFromAxisAngle(up, rnd(0, 6.28)), new THREE.Vector3(s, s * rnd(.7, 1.3), s)); M.toArray(mats, n * 16); c.set(g0).lerp(tint(g1), rnd()).multiplyScalar(rnd(.7, 1.05)); c.toArray(cols, n++ * 3); }
   return { n, m: mats.slice(0, n * 16), c: cols.slice(0, n * 3) };
 }
 const instances = (g, mat, { n, m, c }, most = 1e9) => { const o = new THREE.InstancedMesh(g, mat, 0); o.instanceMatrix = new THREE.InstancedBufferAttribute(m, 16); o.instanceColor = new THREE.InstancedBufferAttribute(c, 3); o.count = Math.min(n, most); o.frustumCulled = false; return o; };
@@ -79,7 +79,7 @@ export function farMesh(spots, t) {
 
 // ---------- Blueprint: the outline of every part, drawn from the ground up
 export function blueprintSegs(home, parts) {
-  const segs = [], a = new THREE.Vector3(), b = new THREE.Vector3(); for (const root of parts) { root.updateMatrixWorld(true); root.traverse(o => { if (!o.isMesh || /^(laurel|bloom|cypress|hedge|drape)$/.test(o.material.name) || !o.geometry.attributes.position || o.geometry.attributes.position.count > 1600) return; const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); if (Math.hypot(c.x, c.z) > 34) return; const e = new THREE.EdgesGeometry(o.geometry, 30).attributes.position; for (let i = 0; i < e.count; i += 2) { a.fromBufferAttribute(e, i).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(e, i + 1).applyMatrix4(o.matrixWorld); if (a.distanceToSquared(b) > .012) segs.push([Math.min(a.y, b.y) + rnd(0, 1.1), a.x, a.y, a.z, b.x, b.y, b.z]); } }); }
+  const segs = [], a = new THREE.Vector3(), b = new THREE.Vector3(); for (const root of parts) { root.updateMatrixWorld(true); root.traverse(o => { if (!o.isMesh || /^(laurel|bloom|cypress|hedge|drape)$/.test(o.material.name) || !o.geometry.attributes.position || o.geometry.attributes.position.count > 1600) return; const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); if (Math.hypot(c.x, c.z) > (home.drawn || 34)) return; const e = new THREE.EdgesGeometry(o.geometry, 30).attributes.position; for (let i = 0; i < e.count; i += 2) { a.fromBufferAttribute(e, i).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(e, i + 1).applyMatrix4(o.matrixWorld); if (a.distanceToSquared(b) > .012) segs.push([Math.min(a.y, b.y) + rnd(0, 1.1), a.x, a.y, a.z, b.x, b.y, b.z]); } }); }
   for (const [k, x, z, s] of home.trees) { const r = 2.6 * s; for (const y of [.03, 3.2 * s]) for (let i = 0; i < 40; i++) { const p = i / 40 * 6.283, q = (i + 1) / 40 * 6.283, w = (t) => r * (1 + .08 * Math.sin(t * 9)); segs.push([y, x + Math.cos(p) * w(p), y, z + Math.sin(p) * w(p), x + Math.cos(q) * w(q), y, z + Math.sin(q) * w(q)]); } segs.push([1, x, 0, z, x, 5 * s, z]); }
   segs.sort((p, q) => p[0] - q[0]); const f = new Float32Array(segs.length * 6); segs.forEach((s, i) => f.set(s.slice(1), i * 6)); return f;
 }

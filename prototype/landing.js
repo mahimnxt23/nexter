@@ -1,4 +1,4 @@
-import { HOMES, DRAWINGS, usd, sizeOf, route, homeAt } from './homes.js';
+import { HOMES, usd, sizeOf, route, homeAt } from './homes.js';
 import { progress, fresh, EARTH } from './preload.js';
 import { sized, Tally } from './files.js';
 
@@ -22,23 +22,16 @@ const follow = (a, h) => a.addEventListener('click', (e) => { if (e.metaKey || e
 
 const heard = {}, soon = (h) => { heard.near?.(h); };
 for (const h of HOMES) {
-  const li = make('li', h.open ? 'open' : 'soon'); li.id = 'home-' + h.slug;
-  const words = make('div', 'words'), name = make('h3', '', h.name), row = make('p', 'facts', facts(h)), price = make('strong', '', usd(h.price));
-  if (h.open) {
-    const a = make('a', 'card'); a.href = route(h); a.setAttribute('aria-label', 'Fly to ' + h.name + ', ' + h.place + ', ' + facts(h) + ', ' + usd(h.price)); const pic = make('span', 'pic');
-    for (const t of ['day', 'dusk']) { const i = new Image(1400, 875); i.loading = 'lazy'; i.decoding = 'async'; i.fetchPriority = 'low'; i.className = t; i.alt = t === 'day' ? h.alt : ''; i.src = '/land/' + h.id + '_' + t + '.webp'; pic.append(i); }
-    words.append(name, make('p', 'where', h.place), row, price, make('span', 'btn', 'Fly there')); a.append(pic, words); follow(a, h); a.addEventListener('pointerenter', () => soon(h)); a.addEventListener('focus', () => soon(h)); li.append(a);
-  } else {
-    const d = make('div', 'sheet'); d.innerHTML = '<svg viewBox="0 0 400 250" aria-hidden="true">' + DRAWINGS[h.slug].map((p, i) => '<path pathLength="1" style="--i:' + i + '" d="' + p + '"/>').join('') + '</svg>'; words.append(name, make('p', 'where', h.place), row, price); li.append(d, make('span', 'tag', 'Coming soon'), words);
-  }
-  $(h.open ? '#openHomes' : '#soonHomes').append(li);
+  const li = make('li'); li.id = 'home-' + h.slug; const words = make('div', 'words'), pic = make('span', 'pic');
+  const a = make('a', 'card'); a.href = route(h); a.setAttribute('aria-label', 'Fly to ' + h.name + ', ' + h.place + ', ' + facts(h) + ', ' + usd(h.price));
+  for (const t of ['day', 'dusk']) { const i = new Image(1400, 875); i.loading = 'lazy'; i.decoding = 'async'; i.fetchPriority = 'low'; i.className = t; i.alt = t === 'day' ? h.alt : ''; i.src = '/land/' + h.id + '_' + t + '.webp'; pic.append(i); }
+  words.append(make('h3', '', h.name), make('p', 'where', h.place), make('p', 'facts', facts(h)), make('strong', '', usd(h.price)), make('span', 'btn', 'Fly there')); a.append(pic, words); follow(a, h); a.addEventListener('pointerenter', () => soon(h)); a.addEventListener('focus', () => soon(h)); li.append(a); $('#homeList').append(li);
 }
-const seen = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); seen.unobserve(e.target); } }), { root: page, threshold: .35 }); document.querySelectorAll('.soon').forEach(l => seen.observe(l));
 
-// Pins are real buttons that follow the globe
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, scrollTo = (el) => el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-const pins = HOMES.map(h => { const b = make(h.open ? 'a' : 'button', 'pin ' + (h.open ? 'pin--open' : '') + ' ' + (h.side || 'left')); b.append(make('i'), make('span', '', h.open ? h.place : h.place + ', coming soon')); b.setAttribute('aria-label', h.open ? 'Fly to ' + h.name + ', ' + h.place : h.name + ', ' + h.place + ', coming soon'); if (h.open) { b.href = route(h); follow(b, h); b.addEventListener('pointerenter', () => soon(h)); } else { b.type = 'button'; b.onclick = () => scrollTo($('#home-' + h.slug)); } b.style.visibility = 'hidden'; $('#pins').append(b); return b; });
-export const place = (i, x, y, on) => { const s = pins[i].style; s.visibility = on ? '' : 'hidden'; if (!on) return; s.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; if (HOMES[i].side === 'below') s.setProperty('--nudge', Math.min(0, innerWidth - 8 - x - (wide[i] ||= pins[i].lastChild.offsetWidth) / 2).toFixed(1) + 'px'); }, wide = [];
+// Pins are real links that follow the globe
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pins = HOMES.map(h => { const b = make('a', 'pin ' + h.side); const [area, land] = h.place.split(', '), tag = make('span', '', land); tag.prepend(make('em', '', area + ', ')); b.append(make('i'), tag); b.setAttribute('aria-label', 'Fly to ' + h.name + ', ' + h.place); b.href = route(h); follow(b, h); b.addEventListener('pointerenter', () => soon(h)); b.style.visibility = 'hidden'; $('#pins').append(b); return b; });
+export const place = (i, x, y, on) => { const s = pins[i].style; s.visibility = on ? '' : 'hidden'; if (!on) return; s.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; const e = { below: .5, above: 1 }[HOMES[i].side]; if (e) s.setProperty('--nudge', Math.min(0, innerWidth - 8 - x - (wide[i] ||= pins[i].lastChild.offsetWidth) * e + (e - .5) * 24).toFixed(1) + 'px'); }, wide = []; addEventListener('resize', () => { wide.length = 0; });
 $('#seeHomes').onclick = () => $('#homes').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 
 export const land = {
@@ -54,7 +47,7 @@ export const land = {
 $('#reload').onclick = () => location.reload();
 
 page.addEventListener('scroll', () => body.classList.toggle('scrolled', page.scrollTop > innerHeight * .8), { passive: true });
-const h = homeAt(location.pathname); export const direct = h?.open ? h : null;
+const h = homeAt(location.pathname); export const direct = h || null;
 if (direct) { page.inert = true; intro.querySelector('h2').textContent = h.name; } else { if (!covered) { covered = true; body.classList.add('landing', 'covered'); }
   page.inert = true; intro.classList.add('plain');
   // The globe's pictures load beside the 3D code, so the count moves from the start. Once they are in, the globe is close and gets a little longer
