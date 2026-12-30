@@ -22,7 +22,7 @@ export async function strips(R, path, two) {
 
 MeshoptDecoder.useWorkers?.(2);
 export async function unpack(id) {
-  await MeshoptDecoder.ready; const file = await bytes('/homes/' + id + '.home'); if (gate) await gate; const buf = await file.arrayBuffer(), n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), base = 4 + n;
+  await MeshoptDecoder.ready; const file = await bytes('/homes/' + id + '.home'); if (gate) await gate; const buf = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), base = 4 + n;
   const get = async ([at, len, count, stride, tri]) => { const src = new Uint8Array(buf, base + at, len); return MeshoptDecoder.decodeGltfBufferAsync ? MeshoptDecoder.decodeGltfBufferAsync(count, stride, src.slice(), tri ? 'TRIANGLES' : 'ATTRIBUTES') : (() => { const o = new Uint8Array(count * stride); MeshoptDecoder.decodeGltfBuffer(o, count, stride, src, tri ? 'TRIANGLES' : 'ATTRIBUTES'); return o; })(); };
   const F = async (r) => { const u = await get(r); return new Float32Array(u.buffer, u.byteOffset, u.byteLength / 4); };
   const geo = async (g) => { const [p, nn, uv, ix] = await Promise.all([F(g.p), get(g.n), F(g.u), get(g.i)]), o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(p, 3)); o.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(nn.buffer, nn.byteOffset, nn.byteLength), 4, true)); o.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); o.setIndex(new THREE.BufferAttribute(new Uint32Array(ix.buffer, ix.byteOffset, ix.byteLength / 4), 1)); return o; };
