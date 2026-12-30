@@ -8,7 +8,7 @@ A real-estate site where every home is a 3D place you can visit. Pick a home on 
 
 ![The globe on the first page, with homes marked on it](docs/images/globe.jpg)
 
-This is a portfolio project and an early preview. Two homes are open to visit, and four more are still on the drawing board. All homes are fictional.
+Six homes are open to visit: a stone house in the Cotswolds, an apartment on the Amalfi Coast, a family house in Minneapolis, a round glass villa on a Canadian lake, a timber villa in the Alentejo and a palace in Upper Bavaria. This is a portfolio project, and all homes are fictional.
 
 ## What you can do
 
@@ -22,6 +22,8 @@ This is a portfolio project and an early preview. Two homes are open to visit, a
 |---|---|
 | ![Blueprint of the country house](docs/images/blueprint.jpg) | ![The finished country house by day](docs/images/england-day.jpg) |
 | ![The Italian house at dusk](docs/images/italy-dusk.jpg) | ![Sunlight in the English bedroom](docs/images/england-bedroom.jpg) |
+| ![The palace in Bavaria and its fountain](docs/images/germany-day.jpg) | ![The rustical villa in Portugal at dusk](docs/images/portugal-dusk.jpg) |
+| ![The glass villa above its lake](docs/images/canada-day.jpg) | ![Kitchen of the rustical villa](docs/images/portugal-kitchen.jpg) |
 
 ## Built with
 
@@ -46,7 +48,7 @@ npm run dev
 
 `npm run build` writes the finished site to `prototype/dist`.
 
-The houses are described in code (`country.js` and `italy.js`) and packed into compact files ahead of time. After changing a house, or any file in `public/`, run `npm run pack`. It needs `ffmpeg` and `cwebp` on your path.
+The houses are described in code, one file each (`country.js`, `italy.js`, `usa.js`, `canada.js`, `portugal.js` and `germany.js`), and packed into compact files ahead of time. After changing a house, or any file in `public/`, run `npm run pack`. It needs `ffmpeg` and `cwebp` on your path.
 
 ## What is where
 
