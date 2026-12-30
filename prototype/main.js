@@ -103,7 +103,7 @@ async function prime(g, T) {
   mark('shaders'); const size = Math.ceil(all.length / 12); for (let i = 0; i < all.length; i += size) { await breathe(0); const some = all.slice(i, i + size); for (const o of some) { o.layers.enable(31); o.userData.fc = o.frustumCulled; o.frustumCulled = false; } g.visible = true; into(() => renderer.render(scene, primer)); g.visible = false; for (const o of some) { o.layers.disable(31); o.frustumCulled = o.userData.fc; } on(); } mark('shapes'); T.at(1);
 }
 async function select(h) {
-  const w = await make(h); if (W) W.g.visible = false; W = w; home = h; w.g.visible = true; shown.up = shown.top = 1; applyStorey('up'); applyStorey('top'); reveal.C.value.set(h.centre[0], 0, h.centre[2]); { const s = sun.shadow.camera, k = h.shade || 27; if (s.right !== k) { Object.assign(s, { left: -k, right: k, top: k, bottom: -k, far: 190 }); s.updateProjectionMatrix(); } } drawnShut.value = drawnAt(state.t); setTime(state.t);
+  const w = await make(h); if (W) W.g.visible = false; W = w; home = h; pool = null; RU.pond.value = 0; gsap.killTweensOf(RU.o); RU.o.value = 0; w.g.visible = true; shown.up = shown.top = 1; applyStorey('up'); applyStorey('top'); reveal.C.value.set(h.centre[0], 0, h.centre[2]); { const s = sun.shadow.camera, k = h.shade || 27; if (s.right !== k) { Object.assign(s, { left: -k, right: k, top: k, bottom: -k, far: 190 }); s.updateProjectionMatrix(); } } drawnShut.value = drawnAt(state.t); setTime(state.t);
   $('#hName').textContent = h.name; $('#hBlurb').textContent = h.blurb; $('#hCountry').textContent = h.country; $('#hRooms').textContent = h.rooms; $('#hBeds').textContent = LIST.find(l => l.id === h.id).beds; $('#hArea').textContent = h.area.toLocaleString('en-US') + ' m²'; $('#hPrice').textContent = usd(h.price); $('.plate').setAttribute('aria-label', h.name); $('#stage').setAttribute('aria-label', '3D model of the ' + h.name); roomButtons();
 }
 
@@ -265,8 +265,8 @@ function rewind(fast) {
 }
 // From inside to the outside view without flying through walls: the last picture stays on top and fades
 function stepOut() {
-  const c = document.createElement('canvas'), st = $('#stage'); c.width = st.width; c.height = st.height; c.className = 'hold'; renderer.setRenderTarget(null); if (room) drawRoom(0); else composer.render(); c.getContext('2d').drawImage(st, 0, 0); st.after(c); gsap.to(c, { opacity: 0, duration: .6, ease: 'power1.inOut', onComplete: () => c.remove() });
-  leaveRoom(); gsap.killTweensOf(RU.o); RU.o.value = 0; view = 'drone'; open('all', .01); outerLimits(); fov(baseFov, .01); moved = false; shift(); atRest(camera.position); ctl.target.copy(centre); tgt.copy(centre); ctl.update(); wake();
+  const c = document.createElement('canvas'), st = $('#stage'); c.width = st.width; c.height = st.height; c.className = 'hold'; renderer.setRenderTarget(null); if (!room || RU.pond.value) composer.render(); if (room) drawRoom(0); c.getContext('2d').drawImage(st, 0, 0); st.after(c); gsap.to(c, { opacity: 0, duration: .6, ease: 'power1.inOut', onComplete: () => c.remove() });
+  leaveRoom(); for (const q of [RU.o, camera.position, tgt]) gsap.killTweensOf(q); busy = false; ctl.enabled = true; RU.o.value = 0; view = 'drone'; open('all', .01); outerLimits(); fov(baseFov, .01); moved = false; shift(); atRest(camera.position); ctl.target.copy(centre); tgt.copy(centre); ctl.update(); wake();
 }
 async function toFirst(h, fast = () => false) {
   where = null; mode = 'globe'; address(null, true); const l = LIST.find(l => l.id === h.id);
