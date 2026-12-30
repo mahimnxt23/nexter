@@ -24,7 +24,7 @@ void main(){vec3 d=normalize(q-eye);vec4 e=inv*vec4(v*2.-1.,texture2D(z,v).r*2.-
  c+=vec3(.20,.52,.50)*s/N*l*.11*(.55+.9*pow(max(dot(d,-sunD),0.),3.))*(1.-night);
  // drifting specks
  for(float i=0.;i<3.;i++){float r=1.7+i*1.1;if(r<l){vec3 p=from+d*r+vec3(t*.05,t*.012,0.)+i*7.;vec3 g=floor(p*5.);vec3 h=fract(sin(vec3(dot(g,vec3(12.9,78.2,37.7)),dot(g,vec3(39.3,11.1,83.1)),dot(g,vec3(73.1,52.2,9.1))))*43758.5);float m=length(cross((g+.2+.6*h)/5.-p,d));c+=vec3(.35,.55,.52)*smoothstep(.0042,.001,m)*step(.72,h.x)*.45*mix(1.,.22,night);}}
- if(inside>.5){vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 a=textureLod(pic,u,0.).rgb,b=textureLod(eve,u,0.).rgb;a=mix(a*a,b*b,night)*4.;float m=textureLod(cover,u,0.).r;
+ if(inside>.5){vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 a=textureLod(pic,u,0.).rgb,b=textureLod(eve,u,0.).rgb;a*=a;b*=b;a=mix(a*a,b*b,night)*4.;float m=textureLod(cover,u,0.).r;
   if(d.y<-.01&&eye.z>-4.5){vec3 p=eye-d*(eye.y/d.y);float on=smoothstep(1.0,.96,abs(p.x))*smoothstep(4.5,4.4,abs(p.z))*(1.-night);a*=1.+on*(mix(.72,1.75,min(1.,caus(p)*1.5))*(.45+.55*shade(p))-1.);}
   c=a+c*vec3(.95,.985,.98)*(1.-m);}
  c=agx(c*1.6*mix(1.,1.25,night));c*=1.-.16*dot(v-.5,v-.5)*2.;c=clamp(c,0.,1.)*dim*blink;c+=(j-.5)/255.;gl_FragColor=vec4(c,o);}` })); last.frustumCulled = false; const end = new THREE.Scene(); end.add(last); const flat = new THREE.Camera();
@@ -37,7 +37,7 @@ void main(){vec3 d=normalize(q-eye);vec4 e=inv*vec4(v*2.-1.,texture2D(z,v).r*2.-
     chwall: under('float m=f3(vec3(r*vec2(1.1,.8),1.));vec3 c=mix(vec3(.34,.35,.33),vec3(.56,.56,.51),m);float jx=abs(fract(r.x/3.+.5)-.5)*3.;c*=1.-.5*smoothstep(.03,.01,jx);float wet=smoothstep(.45,.25,w.y-H);c=mix(c,c*vec3(.50,.52,.44),wet*smoothstep(-.9,-.1,w.y-H));'),
     charch: under('vec3 c=vec3(.035,.04,.04);'), chdeck: under('vec3 c=vec3(.40,.38,.34);') };
   // The surface: mostly a mirror for the sky, so that what swims below stays visible
-  const surface = (M) => { const m = skins.water ||= M.clone(); m.name = 'water'; m.userData = {}; m.color.set('#2f8f97'); m.opacity = .30; m.roughness = .05; m.envMapIntensity = 1.15; m.normalScale.setScalar(.12); m.depthWrite = false; return m; };
+  const surface = (M) => { const m = skins.water = M.clone(); m.name = 'water'; m.userData = {}; m.color.set('#2f8f97'); m.opacity = .30; m.roughness = .13; m.envMapIntensity = 1.15; m.normalScale.setScalar(.12); m.depthWrite = false; return m; };
   const over = bodies.map(b => { const o = sharkMesh(1, air, b); o.renderOrder = -1; return o; }), outside = new THREE.Group(); outside.add(...over);
   // The open sea near a beach: clear and green where it is shallow, with foam where it runs out. shore is a formula for the z of the water's edge
   const beach = (M, shore) => { const m = M.clone(); m.name = 'sea'; m.userData = {}; m.transparent = true; const key = m.customProgramCacheKey(); m.onBeforeCompile = (s) => { s.uniforms.t = U.t; s.vertexShader = 'varying vec3 vS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = 'varying vec3 vS;uniform float t;float edge(float x){return ' + shore + ';}\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -60,7 +60,7 @@ diffuseColor.rgb=mix(vec3(.10,.46,.44),mix(vec3(.02,.24,.29),diffuseColor.rgb,sm
   }
   // Draws a room over whatever is on screen, as opaque as k.o says. pics: [day, evening, how much of each direction is room and not water]
   function render(view, from, pics, k, dt, night) {
-    place(view, from, dt); U.eye.value.copy(cam.position); U.night.value = night; shell.visible = view !== 'tunnel'; F.inside.value = pics ? 1 : 0; if (pics) [F.pic.value, F.eve.value, F.cover.value] = pics; F.o.value = k.o.value; F.blink.value = k.blink.value; F.dim.value = k.dim.value; F.inv.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert(); if (!calm) F.frame.value = (F.frame.value + 1) % 64;
+    place(view, from, dt); U.eye.value.copy(cam.position); U.night.value = night; shell.visible = view !== 'tunnel'; F.inside.value = pics ? 1 : 0; [F.pic.value, F.eve.value, F.cover.value] = pics || [null, null, null]; F.o.value = k.o.value; F.blink.value = k.blink.value; F.dim.value = k.dim.value; F.inv.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert(); if (!calm) F.frame.value = (F.frame.value + 1) % 64;
     const s = R.getDrawingBufferSize(new THREE.Vector2()); if (rt.width !== s.x || rt.height !== s.y) rt.setSize(s.x, s.y); glitter.material.uniforms.tall.value = s.y; const tone = R.toneMapping, auto = R.autoClear, alpha = R.getClearAlpha(); R.getClearColor(back); R.toneMapping = THREE.NoToneMapping; R.setClearColor(0x052530, 1); R.autoClear = true;
     draw(R); R.setRenderTarget(rt); R.render(sea, cam); R.setRenderTarget(null); R.autoClear = false; R.render(end, flat); R.autoClear = auto; R.toneMapping = tone; R.setClearColor(back, alpha);
   }
