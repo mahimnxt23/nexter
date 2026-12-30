@@ -38,11 +38,11 @@ const height = (x, z) => {
 const holed = (g, m, [x0, x1, z0, z1], [a, b, c, d], y, h) => { box(g, m, a - x0, h, z1 - z0, (x0 + a) / 2, y, (z0 + z1) / 2); box(g, m, x1 - b, h, z1 - z0, (b + x1) / 2, y, (z0 + z1) / 2); box(g, m, b - a, h, c - z0, (a + b) / 2, y, (z0 + c) / 2); box(g, m, b - a, h, z1 - d, (a + b) / 2, y, (d + z1) / 2); };
 
 export default {
-  id: 'italy', shade: 58, name: 'Modern Family Apartment', country: 'Italy', place: 'Amalfi Coast, Italy', blurb: 'White volumes above the sea, with a sheltered pool and neighbours along the coast road.', rooms: 3, area: 180, price: 600000, lat: 40.6, lon: 14.6, patch: 'italy', sunTurn: .35,
+  id: 'italy', shade: 58, name: 'Modern Family Apartment', country: 'Italy', place: 'Amalfi Coast, Italy', blurb: 'White volumes above the sea, with a sheltered pool and neighbours along the coast road.', rooms: 3, area: 180, price: 600000, lat: 40.6, lon: 14.6, patch: 'italy', sunTurn: .35, bounce: '#a79a7c', soil: '#d8cfa0', grass: ['#8d8a4a', '#b9a866'],
   centre: [-2, 2.8, .5], orbit: { r: 34, low: 8, high: 16, start: 2.25 }, view: [2.2, 45, 16.5], inside: { cam: [-1.2, 18, 12], look: [.6, .5, -.4], storey: 'low', up: { cam: [2.2, 20.5, 8], look: [2.6, .5, -.2] } }, sea: SEA,
   views: [
     { id: 'living', name: 'Living room', storey: 'low', cam: [.35, 1.6, .1], look: [-4.6, 1.15, -2.6] }, { id: 'kitchen', name: 'Kitchen', storey: 'low', cam: [2.75, 1.62, -.4], look: [5.7, 1.1, -2.5] },
-    { id: 'bedroom', name: 'Bedroom', storey: 'up', cam: [.5, 5.0, 2.3], look: [-2.6, 4.1, -2.4] }, { id: 'bathroom', name: 'Bathroom', storey: 'up', cam: [4.0, 4.98, -2.3], look: [5.5, 4.05, -3.9] }, { id: 'pool', name: 'Poolside', storey: 'low', cam: [-14.3, 1.7, 3.9], look: [-7.5, 1.3, -2.2] }],
+    { id: 'bedroom', name: 'Bedroom', storey: 'up', cam: [.5, 5.0, 2.3], look: [-2.6, 4.1, -2.4] }, { id: 'bathroom', name: 'Bathroom', storey: 'up', cam: [4.0, 4.98, -2.3], look: [5.5, 4.05, -3.9] }, { id: 'pool', name: 'Poolside', storey: 'low', cam: [-14.3, 1.7, 3.9], look: [-7.5, 1.3, -2.2], out: true }],
   lights: [[-3, 2.5, -1.2, 10], [4, 2.5, -2.2, 9], [-1.6, 5.8, -.4, 8], [4.2, 5.8, 1, 6], [-11.2, -.7, -2, 12], [5, 5.85, -2.6, 9]],
   trees: [['island_tree_01', -.2, 7.3, .78, .5], ['island_tree_01', 10.8, -7.5, 1.25, 2.6], ['island_tree_01', -22.5, 5.5, 1.0, 4.2]],
   height,
