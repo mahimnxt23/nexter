@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { bytes } from './files.js';
-export { sized, needs, Tally, bytes, forget, sweep } from './files.js';
+export { sized, needs, Tally, bytes, forget, sweep, keyOf } from './files.js';
 
 // Long work is cut into slices, so the picture on screen keeps moving
 let began = 0; const frame = () => new Promise(r => { const t = setTimeout(go, 60); function go() { clearTimeout(t); began = performance.now(); r(); } requestAnimationFrame(go); });

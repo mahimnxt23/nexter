@@ -9,7 +9,7 @@ export const sized = (async () => {
   sizes = await r.json(); vers = sizes.v || {};
 })(); sized.catch(() => {});
 export const needs = (id) => sizes.homes[id];
-const keyOf = (path) => vers[path] ? path + '?v=' + vers[path] : path;
+export const keyOf = (path) => vers[path] ? path + '?v=' + vers[path] : path;
 // Read a file. A line that goes silent is given up and tried again, so nothing waits for ever
 async function read(url, tell) {
   for (let turn = 0; ; turn++) {

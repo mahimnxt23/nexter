@@ -14,7 +14,7 @@ import { reveal, veil, lamp, drawnShut, drapeShade, groundMesh, grassMesh, farMe
 import { tuft } from './plants.js';
 import { clock, daylight, flames, lick, spray } from './alive.js';
 import { Globe, CloudBank, dirOf } from './globe.js';
-import { sized, needs, Tally, bytes, sweep, breathe, shut, ajar, pushOn, picture, fill, unpack, strips } from './load.js';
+import { sized, needs, Tally, bytes, sweep, breathe, shut, ajar, pushOn, picture, fill, unpack, strips, keyOf } from './load.js';
 import { housePic, progress, fresh, stage, EARTH } from './preload.js';
 import { HOMES as LIST, usd, sizeOf, route, homeAt } from './homes.js';
 import { land, direct, frame as globeFrame, place as putPin } from './landing.js';
@@ -27,7 +27,7 @@ renderer.debug.checkShaderErrors = location.hash === '#check'; renderer.shadowMa
 const STEPS = [1, .84, .72, .62], TOP = Math.min(devicePixelRatio, 1.5), keep = (k, v) => { try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, v); } catch { return 0; } }; let grain = Math.min(STEPS.length - 1, keep('nexter-step')), ratio = TOP * STEPS[grain], mode = 'globe', home = null, W = null;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .4, 7000), M = materials(), globe = new Globe(), bank = new CloudBank();
 
-globe.frame = globeFrame; globe.still = calm; for (const m of MODELS) m.slug = LIST.find(h => h.id === m.id).slug;
+globe.frame = globeFrame; land.face((h) => globe.face(h)); globe.still = calm; for (const m of MODELS) m.slug = LIST.find(h => h.id === m.id).slug;
 
 // ---------- Sky and light
 const sky = new Sky(), SU = sky.material.uniforms, look = { sky: { value: 1 }, gain: { value: 1 }, night: { value: new THREE.Color() } }; sky.scale.setScalar(5000); sky.renderOrder = 5; scene.add(sky);
@@ -110,7 +110,7 @@ async function prime(g, T) {
 async function rehearse(live) { await breathe(0); live.step(0, 'tunnel'); live.render('tunnel', camera, null, { o: { value: 0 }, blink: RU.blink, dim: RU.dim }, 0, 0, STEPS[deep.grain]); hide(); }
 async function select(h) {
   const w = await make(h); if (W) W.g.visible = false; W = w; home = h; pool = null; RU.pond.value = 0; gsap.killTweensOf(RU.o); RU.o.value = 0; w.g.visible = true; shown.up = shown.top = 1; applyStorey('up'); applyStorey('top'); reveal.C.value.set(h.centre[0], 0, h.centre[2]); { const s = sun.shadow.camera, k = h.shade || 27; if (s.right !== k) { Object.assign(s, { left: -k, right: k, top: k, bottom: -k, far: 190 }); s.updateProjectionMatrix(); } } drawnShut.value = drawnAt(state.t); setTime(state.t);
-  $('#hName').textContent = h.name; $('#hBlurb').textContent = h.blurb; $('#hCountry').textContent = h.country; $('#hRooms').textContent = h.rooms; $('#hBeds').textContent = LIST.find(l => l.id === h.id).beds; $('#hArea').textContent = h.area.toLocaleString('en-US') + ' m²'; $('#hPrice').textContent = usd(h.price); $('.plate').setAttribute('aria-label', h.name); $('#stage').setAttribute('aria-label', '3D model of the ' + h.name); roomButtons();
+  $('#hName').textContent = h.name; $('#hBlurb').textContent = h.blurb; { const l = LIST.find(l => l.id === h.id); $('#hPlace').textContent = l.place; $('#hFacts').textContent = sizeOf(l) + ','; $('#hArea').textContent = h.area.toLocaleString('en-US') + ' m²'; } $('#hPrice').textContent = usd(h.price); $('#panel').setAttribute('aria-label', h.name); $('#stage').setAttribute('aria-label', '3D model of the ' + h.name); roomButtons();
 }
 
 // ---------- Storeys
@@ -151,7 +151,9 @@ const ctl = new OrbitControls(camera, renderer.domElement); ctl.enableDamping = 
 const centre = new THREE.Vector3(), tgt = new THREE.Vector3(), pt = new THREE.Vector3(); let plan = 'low', view = 'drone', moved = false, busy = true, room = null, token = 0;
 const narrow = () => (camera.aspect < 1 ? 1.75 : camera.aspect < 1.4 ? 1.2 : 1);
 function path(t, out) { const o = home.orbit, a = o.start + t * Math.PI * 2 / 62, back = .5 - .5 * Math.sin(a - .3), r = (o.r + 2.5 * Math.sin(a * 2 + .6)) * narrow(); centre.set(...home.centre); return out.set(centre.x + Math.cos(a) * r, o.low + (o.high - o.low) * back + (narrow() - 1) * 7, centre.z + Math.sin(a) * r); }
-const shift = () => { const w = innerWidth, h = innerHeight, p = room || mode === 'globe' ? 0 : $('.plate').offsetHeight * .34; camera.setViewOffset(w, h, 0, p, w, h); };
+// The view makes room for what lies over it: the panel at the side, or the sheet at the foot of a small screen
+const off = { x: 0, y: 0 }, lens = () => camera.setViewOffset(innerWidth, innerHeight, off.x, off.y, innerWidth, innerHeight), folded = () => document.body.classList.contains('folded');
+const shift = (now) => { const small = innerWidth <= 820, free = room || mode === 'globe', x = free || small || folded() ? 0 : -174, y = free ? 0 : small ? $('.dock').offsetHeight * .4 : 26; gsap.to(off, { x, y, duration: now || calm || mode === 'globe' ? 0 : .8, ease: 'power2.inOut', overwrite: true, onUpdate: lens }); if (now) { off.x = x; off.y = y; lens(); } };
 function outerLimits() { ctl.enableZoom = true; ctl.minDistance = 13; ctl.maxDistance = (home?.reach || 46) * narrow(); ctl.minPolarAngle = .15; ctl.maxPolarAngle = 1.47; ctl.rotateSpeed = .6; camera.near = .4; camera.updateProjectionMatrix(); }
 function roomLimits() { ctl.enableZoom = false; ctl.minDistance = 0; ctl.maxDistance = 1; ctl.minPolarAngle = .75; ctl.maxPolarAngle = 2.3; ctl.rotateSpeed = -.32; }
 function fly(pos, look, dur, done) {
@@ -208,7 +210,7 @@ let drewIn = false; function drawHome(arriving, quick) {
 // ---------- The journey
 const P = bank.u.p, clouds = (v, d) => gsap.to(P, { value: v, duration: calm ? .01 : d, ease: v ? 'power2.in' : 'power2.out', overwrite: true }).then(() => {}); let going = false, skip = null, where = null, flown = 0, tuned = false; const visited = new Set();
 const place = (h, on) => { $('#place').textContent = h ? h.place : ''; $('#place').classList.toggle('on', !!on); $('#place').classList.remove('bad'); };
-function ui(on) { if (on) $('#allHomes').hidden = !where; document.body.classList.toggle('travel', !on); $('.top__right').inert = !on; $('.plate').inert = !on || !where; }
+function ui(on) { if (on) $('#allHomes').hidden = !where; document.body.classList.toggle('travel', !on); $('.top__right').inert = !on; $('.dock').inert = !on || !where; }
 const address = (h, push) => { if (push && location.pathname !== route(h)) history.pushState(null, '', route(h)); document.title = h ? h.name + ' | Nexter' : 'Nexter, homes you can fly to'; };
 const model3d = () => MODELS.find(m => route(m) === location.pathname) || null, follow = () => { if (going) return; const h = model3d(); if (h !== where) h ? visit(h, false) : allHomes(false); }; addEventListener('popstate', follow);
 let globeOn = false; housePic($('#roomLoad')); housePic($('#placeLoad'));
@@ -264,7 +266,7 @@ async function visit(h, push = true) {
     const set = Promise.all([w, loadPlace(h)]), there = () => hold(h, set), tl = from ? globe.cross(h, there) : globe.visit(h, there, innerWidth, innerHeight), pace = flown++ ? 1.5 : 1; tl.timeScale(pace); skip = () => { tl.timeScale(9); $('#skip').hidden = true; }; $('#skip').hidden = false; await new Promise(r => tl.call(r, null, 4.2)); $('#skip').hidden = true; await clouds(1, .75 / pace); tl.kill();
   }
   if (!ok) { going = false; if (from) { mode = 'home'; address(from, true); ui(true); setView('drone'); } else { going = true; await toFirst(h); going = false; } $('#place').textContent = h.place + ' did not load. Try again in a moment.'; $('#place').classList.add('on', 'bad'); setTimeout(() => { if (!going) $('#place').classList.remove('on'); }, 6000); clouds(0, 1.5); results(); return; }
-  await select(h); place(h, false); where = h; mode = 'home'; shift(); drawHome(true, visited.has(h.id)); visited.add(h.id); if (!calm) await wait(.12); ui(true); shift(); clouds(0, 1.5); going = false; tidy(h).catch(() => {}); wait(3).then(() => stock(h)); results(); $('#hName').focus({ preventScroll: true, focusVisible: false }); follow();
+  await select(h); place(h, false); where = h; mode = 'home'; shift(true); drawHome(true, visited.has(h.id)); visited.add(h.id); if (!calm) await wait(.12); ui(true); shift(); clouds(0, 1.5); going = false; tidy(h).catch(() => {}); wait(3).then(() => stock(h)); results(); $('#hName').focus({ preventScroll: true, focusVisible: false }); follow();
 }
 // Back to the first page, the arrival in reverse: the house turns back into its drawing (if it was drawn on the way in) while the camera rises through the clouds, the globe draws away, and the page fades in as it settles
 function rewind(fast) {
@@ -305,7 +307,7 @@ async function warm() { size(); outerLimits(); atRest(camera.position); camera.l
 // ---------- Controls
 function segment(el, items, value, fn) {
   const bs = items.map(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = name; b.dataset.id = id; el.append(b); return b; });
-  const set = (id, fire) => { bs.forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); fire && fn(id); };
+  const set = (id, fire) => { bs.forEach((b, i) => { const on = b.dataset.id === id; b.setAttribute('aria-checked', on); b.tabIndex = on || !i && !items.some(q => q[0] === id) ? 0 : -1; }); fire && fn(id); };
   bs.forEach((b, i) => { b.onclick = () => set(b.dataset.id, true); b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = bs[(i + d + bs.length) % bs.length]; n.focus(); set(n.dataset.id, true); } }; });
   set(value); return set;
 }
@@ -321,10 +323,17 @@ function slider(el, { min, max, step, values, labels, text, fn }) {
   draw();
 }
 
-const setViewSeg = segment($('#views'), [['drone', 'Drone'], ['inside', 'Inside']], 'drone', setView);
+const setViewSeg = segment($('#views'), [['drone', 'Outside'], ['low', 'Ground floor'], ['up', 'Upper floor']], 'drone', (v) => { if (v !== 'drone') plan = v; setView(v === 'drone' ? v : 'inside'); });
 slider($('#time'), { min: 5, max: 23, step: .25, values: [state.t], labels: ['Time of day'], text: () => $('#clock').textContent, fn: ([v]) => { setTime(v); } });
-function roomButtons() { plan = 'low'; const l = $('#roomList'); l.replaceChildren(); for (const [n, f, r] of [['Ground floor plan', () => { plan = 'low'; setView('inside'); }, 'low'], ['Upper floor plan', () => { plan = 'up'; setView('inside'); }, 'up'], ...home.views.map(v => [v.name, () => enter(v), v])]) { const b = document.createElement('button'); b.textContent = n; b.onclick = f; b.room = r; if (r.id) b.onpointerenter = b.onfocus = () => peek(r); l.append(b); } }
-function syncButtons() { $('#resume').hidden = !(view === 'drone' && moved && !busy); $('#rooms').hidden = view !== 'inside'; [...$('#roomList').children].forEach(b => b.setAttribute('aria-pressed', b.room === (room || plan))); setViewSeg(view); }
+// Every door shows a piece of its own room, cut from the soft version of the picture in the direction the visitor will look
+function roomButtons() {
+  plan = 'low'; $('#roomList').replaceChildren(...home.views.map(v => {
+    const b = document.createElement('button'), i = document.createElement('i'), s = i.style, W2 = 400; b.className = 'door'; b.type = 'button'; b.append(i, v.name); b.onclick = () => enter(v); b.room = v; b.onpointerenter = b.onfocus = () => peek(v);
+    if (v.deep) { s.backgroundImage = 'url(/land/s/' + home.id + '_' + v.id + '.webp)'; s.backgroundSize = 'cover'; s.backgroundPosition = 'center'; } else { const u = Math.atan2(v.look[0] - v.cam[0], v.cam[2] - v.look[2]) / 6.2831853 + .5; s.backgroundImage = 'url(' + keyOf('/pano/s/' + home.id + '_' + v.id + '_day.webp') + ')'; s.backgroundSize = W2 + 'px auto'; s.backgroundPosition = 'calc(50% ' + (u < .5 ? '+ ' : '- ') + Math.abs(u - .5) * W2 + 'px) 52%'; } return b;
+  }));
+}
+$('#fold').onclick = (e) => { const f = document.body.classList.toggle('folded'), b = e.currentTarget; b.setAttribute('aria-expanded', !f); b.setAttribute('aria-label', f ? 'Show the panel' : 'Hide the panel'); $('#panel').inert = f; shift(); wake(1000); };
+function syncButtons() { $('#resume').hidden = !(view === 'drone' && moved && !busy); $('#replay').hidden = calm || view !== 'drone' || !$('#resume').hidden; [...$('#roomList').children].forEach(b => b.setAttribute('aria-pressed', b.room === room)); setViewSeg(room ? '' : view === 'drone' ? 'drone' : plan); }
 $('#resume').onclick = () => rest(); $('#replay').onclick = () => { finish(); drawHome(false); }; $('#skip').onclick = () => skip?.(); if (calm) $('#replay').hidden = true;
 
 // Find a home
@@ -333,7 +342,7 @@ const f = { country: 'Any country', lo: 500000, hi: 10000000, rooms: 1, fav: fal
 function results() {
   const r = HOMES.filter(h => (f.country === 'Any country' || h.country === f.country) && h.price >= f.lo && h.price <= f.hi && h.rooms >= f.rooms && (!f.fav || f.favs.has(h.name))).sort((a, b) => !!b.model - !!a.model);
   $('#priceOut').textContent = usd(f.lo) + ' to ' + usd(f.hi); $('#count').textContent = r.length ? r.length + (r.length === 1 ? ' home matches' : ' homes match') : 'No homes match. Try a wider price or fewer rooms.';
-  $('#results').replaceChildren(...r.map(h => { const li = document.createElement('li'); li.innerHTML = '<div><strong></strong><small></small></div><button class="heart"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></svg></button>'; li.querySelector('strong').textContent = h.name; li.querySelector('small').textContent = h.country + ', ' + sizeOf(h) + ', ' + usd(h.price); const b = li.querySelector('button'); if (h.model) { const v = document.createElement('button'); v.className = 'link'; v.textContent = where === h.model ? 'You are here' : 'Fly there'; v.disabled = where === h.model; v.onclick = () => { closeFind(); visit(h.model); }; li.firstElementChild.append(v); } b.setAttribute('aria-label', 'Favourite ' + h.name); b.setAttribute('aria-pressed', f.favs.has(h.name)); b.onclick = () => { f.favs.has(h.name) ? f.favs.delete(h.name) : f.favs.add(h.name); f.fav ? results() : b.setAttribute('aria-pressed', f.favs.has(h.name)); }; return li; }));
+  $('#results').replaceChildren(...r.map(h => { const li = document.createElement('li'); li.innerHTML = '<img alt="" width="104" height="72" src="/land/s/' + h.id + '.webp"><div><strong></strong><small></small></div><button class="heart"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></svg></button>'; li.querySelector('strong').textContent = h.name; li.querySelector('small').textContent = h.country + ', ' + sizeOf(h) + ', ' + usd(h.price); const b = li.querySelector('button'); if (h.model) { const v = document.createElement('button'); v.className = 'link'; v.textContent = where === h.model ? 'You are here' : 'Fly there'; v.disabled = where === h.model; v.onclick = () => { closeFind(); visit(h.model); }; li.querySelector('div').append(v); } li.append(b); b.setAttribute('aria-label', 'Favourite ' + h.name); b.setAttribute('aria-pressed', f.favs.has(h.name)); b.onclick = () => { f.favs.has(h.name) ? f.favs.delete(h.name) : f.favs.add(h.name); f.fav ? results() : b.setAttribute('aria-pressed', f.favs.has(h.name)); }; return li; }));
 }
 (function select(el, opts) {
   el.innerHTML = '<button type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="cList" aria-labelledby="cLabel cBtn" id="cBtn"></button><ul role="listbox" id="cList" aria-labelledby="cLabel" hidden></ul>'; const [b, ul] = el.children; let i = 0, cur = 0; b.textContent = opts[0];
@@ -369,7 +378,7 @@ const moving = (now) => busy || now < hot;
 function settle2(p, now) { if (p.due < 0) return; p.grain = p.due; p.due = -1; p.seen = 0; p.at = now; if (p === air2) { ratio = TOP * STEPS[p.grain]; fit(composer, ratio); } keep('nexter-step', Math.min(air2.grain, deep.grain)); wake(); }
 const fit = (c, r) => { c._pixelRatio = r; c.setSize(innerWidth, innerHeight); };
 let fine = null; const sharp = () => { if (ratio >= TOP) return composer; if (!fine) { fine = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })); const a = shades(), b = blooms(); for (const p of [a, b, grade, new FXAAPass()]) fine.addPass(p); fit(fine, TOP); } return fine; }; // a second set of working pictures, for the resting view
-let sized4 = '', crisp = false, drawn = 0, seenSize = ''; function size() { const w = innerWidth, h = innerHeight, r = mode === 'globe' ? Math.min(2, TOP * 1.5) : TOP; sized4 = mode; drawn = 0; camera.aspect = w / h; if (seenSize !== w + ',' + h + ',' + r) { seenSize = w + ',' + h + ',' + r; renderer.setPixelRatio(r); renderer.setSize(w, h, false); } fit(composer, ratio); if (fine) fit(fine, TOP); shift(); camera.updateProjectionMatrix(); }
+let sized4 = '', crisp = false, drawn = 0, seenSize = ''; function size() { const w = innerWidth, h = innerHeight, r = mode === 'globe' ? Math.min(2, TOP * 1.5) : TOP; sized4 = mode; drawn = 0; camera.aspect = w / h; if (seenSize !== w + ',' + h + ',' + r) { seenSize = w + ',' + h + ',' + r; renderer.setPixelRatio(r); renderer.setSize(w, h, false); } fit(composer, ratio); if (fine) fit(fine, TOP); shift(true); camera.updateProjectionMatrix(); }
 let skipped = 0, frames = 0, air = 0, wet = 0; const was = new THREE.Matrix4(), wasP = new THREE.Matrix4();
 // A neighbouring house steps aside when the camera comes close to it or looks at the home through it
 function stepAside(dt) {

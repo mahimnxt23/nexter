@@ -8,7 +8,7 @@ export const dirOf = (lat, lon) => { const a = THREE.MathUtils.degToRad(lat), o 
 
 export class Globe {
   constructor() {
-    this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#02060c'); this.camera = new THREE.PerspectiveCamera(32, 1, .001, 60); this.at = { lat: 22, lon: -58, alt: 3.1 }; this.time = 0; this.mix = 1; this.off = 1; this.turn = 0; this.lead = 0; this.sway = 0; this.still = false; this.held = false;
+    this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#02060c'); this.camera = new THREE.PerspectiveCamera(32, 1, .001, 60); this.at = { lat: 22, lon: -58, alt: 3.1 }; this.time = 0; this.mix = 1; this.off = 1; this.turn = 0; this.lead = 0; this.tip = 0; this.sway = 0; this.still = false; this.held = false;
     const tex = (p, s = true) => { const t = new THREE.Texture(); t.userData.path = p; if (s) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
     const sun = dirOf(24, -28), U = this.u = { day: { value: tex(EARTH[0]) }, night: { value: tex(EARTH[1]) }, cloud: { value: tex(EARTH[2], false) }, p0: { value: null }, p1: { value: null }, n0: { value: 0 }, n1: { value: 0 }, c0: { value: new THREE.Vector2() }, c1: { value: new THREE.Vector2() }, sun: { value: sun }, time: { value: 0 }, fade: { value: 1 } };
     this.tex = tex; this.slots = [{}, {}];
@@ -29,16 +29,18 @@ export class Globe {
   async load(renderer, names) { await Promise.all(names.map(async (n) => { const t = this.u[n].value; if (!t.image) await picture(t, t.userData.path); })); for (const n of names) { await breathe(0); renderer.initTexture(this.u[n].value); } }
   // The globe swings round into place as the page opens
   arrive() { if (!this.still) gsap.fromTo(this, { lead: -38 }, { lead: 0, duration: 3.2, ease: 'power3.out' }); }
+  // Turns to a home that is pointed at, and waits there
+  face(home) { gsap.killTweensOf(this, 'turn,tip'); this.held = !!home; const lon = -40 + 11 * Math.sin(this.sway * .12) + this.turn, to = home ? { turn: this.turn + ((home.lon - 4 - lon + 540) % 360 + 360) % 360 - 180, tip: (home.lat - 33) * .5 } : { tip: 0 }; gsap.to(this, { ...to, duration: this.still ? 0 : 1.2, ease: 'power3.out' }); }
   mark(home) { const d = dirOf(home.lat, home.lon); this.pin.position.copy(d).multiplyScalar(1.004); this.pin.lookAt(d.clone().multiplyScalar(3)); this.pin.visible = true; }
   // The first page: the globe sits to one side and drifts. frame gives its middle and radius in pixels
-  rest(w, h) { const f = this.frame(w, h), t = Math.atan(f.r * 2 / h * Math.tan(THREE.MathUtils.degToRad(16))), wide = w / h < 1 ? 1.55 : 1; return { f, lat: 33, lon: (w < h ? -22 : -40) + 11 * Math.sin(this.sway * .12) + this.turn + this.lead, alt: (1 / Math.sin(t) - 1) / wide }; }
+  rest(w, h) { const f = this.frame(w, h), t = Math.atan(f.r * 2 / h * Math.tan(THREE.MathUtils.degToRad(16))), wide = w / h < 1 ? 1.55 : 1; return { f, lat: 33 + this.tip, lon: (w < h ? -22 : -40) + 11 * Math.sin(this.sway * .12) + this.turn + this.lead, alt: (1 / Math.sin(t) - 1) / wide }; }
   now(w, h) { const a = this.at, k = this.mix; if (!k) return a; const r = this.rest(w, h), m = THREE.MathUtils.lerp; return { lat: m(a.lat, r.lat, k), lon: m(a.lon, r.lon, k), alt: Math.exp(m(Math.log(a.alt), Math.log(r.alt), k)) }; }
   // From the first page to a home: turn, wait there until it is loaded, then dive
-  visit(home, there, w, h) { gsap.killTweensOf(this); const a = Object.assign(this.at, this.now(w, h)); a.lon = home.lon + ((a.lon - home.lon + 540) % 360 + 360) % 360 - 180; this.mix = 0; this.mark(home); const z = { v: Math.log(a.alt) }, set = () => { a.alt = Math.exp(z.v); };
+  visit(home, there, w, h) { gsap.killTweensOf(this); this.held = false; const a = Object.assign(this.at, this.now(w, h)); a.lon = home.lon + ((a.lon - home.lon + 540) % 360 + 360) % 360 - 180; this.mix = 0; this.mark(home); const z = { v: Math.log(a.alt) }, set = () => { a.alt = Math.exp(z.v); };
     const tl = gsap.timeline(); return tl.to(this, { off: 0, duration: 1.8, ease: 'power2.inOut' }, 0).to(a, { lat: home.lat, lon: home.lon, duration: 2, ease: 'power2.inOut' }, 0).to(z, { v: Math.log(1.1), duration: 2, ease: 'power2.inOut', onUpdate: set }, 0).to(z, { v: Math.log(.03), duration: 2.7, ease: 'power1.in', onUpdate: set }, 2).addPause(2, () => there().then(() => tl.play())); }
   // Back to the first page: straight up from the home, then over to its resting place, in one movement
-  rise(home) { this.leave(home); this.mark(home); this.turn = this.lead = 0; const a = this.at, z = { v: Math.log(a.alt) }; return gsap.timeline({ onComplete: () => { this.mix = this.off = 1; this.pin.visible = false; } }).to(z, { v: Math.log(1.1), duration: 2.6, ease: 'power2.out', onUpdate: () => { a.alt = Math.exp(z.v); } }, 0).to(this, { mix: 1, off: 1, duration: 2.7, ease: 'power2.inOut' }, .9); }
-  settle() { gsap.killTweensOf(this); this.turn = this.lead = 0; this.mix = this.off = 1; this.pin.visible = false; }
+  rise(home) { this.leave(home); this.mark(home); this.turn = this.lead = this.tip = 0; const a = this.at, z = { v: Math.log(a.alt) }; return gsap.timeline({ onComplete: () => { this.mix = this.off = 1; this.pin.visible = false; } }).to(z, { v: Math.log(1.1), duration: 2.6, ease: 'power2.out', onUpdate: () => { a.alt = Math.exp(z.v); } }, 0).to(this, { mix: 1, off: 1, duration: 2.7, ease: 'power2.inOut' }, .9); }
+  settle() { gsap.killTweensOf(this); this.turn = this.lead = this.tip = 0; this.mix = this.off = 1; this.pin.visible = false; }
   leave(home) { gsap.killTweensOf(this); this.mix = this.off = 0; Object.assign(this.at, { lat: home.lat, lon: home.lon, alt: .05 }); this.pin.visible = false; }
   cross(home, there) { const a = this.at; this.mark(home); const z = { v: Math.log(a.alt) }, set = () => { a.alt = Math.exp(z.v); }, tl = gsap.timeline(); return tl.to(z, { v: Math.log(.7), duration: 1.8, ease: 'power1.out', onUpdate: set }, 0).to(a, { lat: home.lat, lon: home.lon, duration: 2.2, ease: 'power2.inOut' }, .5).to(z, { v: Math.log(.03), duration: 2.4, ease: 'power1.in', onUpdate: set }, 2.4).addPause(2.4, () => there().then(() => tl.play())); }
   render(renderer, dt, w, h) {
