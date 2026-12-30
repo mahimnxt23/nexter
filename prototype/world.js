@@ -45,7 +45,7 @@ export function groundGeo(home) {
 export function groundMesh(g, macro, d) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, map: macro }); m.onBeforeCompile = (s) => {
     s.uniforms.gD = { value: d }; s.vertexShader = 'varying vec3 vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position;');
-    s.fragmentShader = 'varying vec3 vG;uniform sampler2D gD;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec2 gq=vG.xz;vec3 gA=textureLod(gD,vec2(.5),10.).rgb;vec3 g1=texture2D(gD,gq/2.2).rgb/gA,g2=texture2D(gD,vec2(gq.y,-gq.x)/9.7).rgb/gA,g3=texture2D(gD,gq/47.).rgb/gA;float gF=smoothstep(140.,20.,length(vViewPosition));diffuseColor.rgb*=texture2D(map,gq/1200.+.5).rgb*mix(vec3(1.),g1,.65*gF)*mix(vec3(1.),g2,.38)*mix(vec3(1.),g3,.5);');
+    s.fragmentShader = 'varying vec3 vG;uniform sampler2D gD;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec2 gq=vG.xz;vec3 gA=textureLod(gD,vec2(.5),10.).rgb;vec3 g1=texture2D(gD,gq/2.2).rgb/gA,g2=texture2D(gD,vec2(gq.y,-gq.x)/9.7).rgb/gA,g3=texture2D(gD,gq/47.).rgb/gA;float gF=smoothstep(140.,20.,length(vViewPosition));diffuseColor.rgb*=texture2D(map,vec2(gq.x,-gq.y)/1200.+.5).rgb*mix(vec3(1.),g1,.65*gF)*mix(vec3(1.),g2,.38)*mix(vec3(1.),g3,.5);');
   };
   const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.name = 'ground'; m.userData.ground = true; return o;
 }
