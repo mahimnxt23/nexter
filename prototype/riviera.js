@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, cyl, wall, mesh, blind, V, rnd } from './kit.js';
 import { bush, rough } from './village.js';
+import { foliage } from './plants.js';
 // Plastered houses of the Italian coast, for the neighbours: shutters, tiled hips or roof terraces, arcades and iron balconies.
 const rod = (g, m, a, b, r, seg = 8) => { const d = b.clone().sub(a), q = mesh(new THREE.CylinderGeometry(r, r, d.length(), seg), m, g); q.position.copy(a).addScaledVector(d, .5); q.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return q; };
 // One face of a hipped roof, from the eave to the hip lines
@@ -34,7 +35,7 @@ const flat = (g, M, k, x0, x1, z0, z1, y, tall = .65) => { const w = x1 - x0, d 
 const stack = (g, M, k, x, z, y0, y1) => { box(g, k, .62, y1 - y0, .5, x, y0, z); for (const s of [-1, 1]) box(g, k, .12, .26, .46, x + s * .22, y1, z); box(g, M.clay, .86, .07, .72, x, y1 + .26, z); };
 export function vine(g, M, x, y, z, w, h, out = .4, mat = M.bloom) { const n = Math.ceil(w * h * 2.4) + 5; for (let i = 0; i < n; i++) { const v = i / n, b = bush(g, M, x + rnd(-.5, .5) * w * (.25 + .75 * v), y + v * h - .15 + rnd(-.1, .1), z + rnd(-.08, .12), rnd(.24, .46), i % 3 === 1 ? M.laurel : mat, .2); b.scale.z = out * rnd(.8, 1.3); b.rotation.y = 0; } }
 export function pergola(g, M, x0, x1, z0, z1, y, h = 2.4, grown = true) { for (const x of [x0, x1]) for (const z of [z0, z1]) box(g, M.timber, .14, h, .14, x, y, z); for (const z of [z0, z1]) box(g, M.timber, x1 - x0 + .6, .16, .12, (x0 + x1) / 2, y + h, z); const n = Math.round((x1 - x0) / .55); for (let i = 0; i <= n; i++) box(g, M.timber, .07, .12, z1 - z0 + .7, x0 + (x1 - x0) * i / n, y + h + .16, (z0 + z1) / 2); if (grown) for (let i = 0; i < 26; i++) { const u = rnd() ** .6, b = bush(g, M, x0 + (x1 - x0) * u, y + h + .12, rnd(z0, z1), rnd(.3, .62), i % 3 ? M.laurel : M.bloom, .2); b.scale.y = .38; } }
-export function cypress(g, M, x, y, z, h = 7) { const q = new THREE.SphereGeometry(1, 13, 18), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + 1) / 2, c = Math.hypot(p.getX(i), p.getZ(i)) || 1, r = .13 * h * Math.sin(Math.PI * Math.min(1, t ** .62)) ** .75 / c; p.setXYZ(i, p.getX(i) * r, t * h, p.getZ(i) * r); } const m = mesh(rough(q, .3), M.cypress, g); m.position.set(x, y - .1, z); m.rotation.y = rnd(0, 6); return m; }
+export function cypress(g, M, x, y, z, h = 7) { const q = new THREE.SphereGeometry(1, 13, 18), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + 1) / 2, c = Math.hypot(p.getX(i), p.getZ(i)) || 1, r = .13 * h * Math.sin(Math.PI * Math.min(1, t ** .62)) ** .75 / c * .86; p.setXYZ(i, p.getX(i) * r, t * h, p.getZ(i) * r); } const m = mesh(rough(q, .2), M.thicket, g); m.position.set(x, y - .1, z); m.rotation.y = rnd(0, 6); foliage(m, M, M.cypress, 'spire', .4, 1, ':' + h.toFixed(1) + ':' + (.13 * h).toFixed(2)); return m; }
 export const pot = (g, M, x, y, z, r = .34, m = M.laurel) => { cyl(g, M.terracotta, r, r * .7, r * 1.5, x, y, z, 12); bush(g, M, x, y + r * 1.5 - .1, z, r * 1.25, m, .16); };
 
 // A whole house, front facing +z. blank: sides without windows (f, b, l, r). arcade: 1 on the front, -1 at the back.
