@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { box, cyl, mesh, rnd } from './kit.js';
 import { at } from './fittings.js';
 import { side, bush, rough } from './village.js';
+import { foliage } from './plants.js';
 import { gableX, gableZ } from './parts.js';
 // Whitewashed farmhouses of the Alentejo: low, with a painted band, small windows and a very large chimney
 function hatch(g, M, o, t, band) {
@@ -19,4 +20,4 @@ export function monte(parent, M, { x, z, y = 0, r = 0, w = 16, d = 6.5, band = '
   box(g, S, w * .5, .42, .45, w * .12, 0, hd + .5); for (let i = 0; i < 5; i++) { const X = -hw + 1 + i * (w - 2) / 4; if (Math.abs(X + hw - w * door) > 1.6) { cyl(g, M.terracotta, .22, .15, .36, X, 0, hd + 1.1, 16); bush(g, M, X, .34, hd + 1.1, .3, M[i % 2 ? 'bloom' : 'laurel']); } } return g;
 }
 export function vines(parent, M, h, x0, x1, zs) { // trained along rows, thicker at the top, with a post here and there
-  for (const z of zs) { const n = Math.round((x1 - x0) / 1.5), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * w, y = h(x, z); if (rnd() < .015) continue; const m = mesh(rough(new THREE.SphereGeometry(1, 9, 6), .16), M.laurel, parent); m.position.set(x + rnd(-.1, .1), y + rnd(.94, 1.04), z + rnd(-.08, .08)); m.scale.set(w * rnd(.68, .86), rnd(.4, .62), rnd(.3, .46)); m.rotation.y = rnd(-.15, .15); cyl(parent, M.timber, .03, .05, .75, x, y - .05, z, 5); if (i % 4 === 0) box(parent, M.timber, .07, 1.65, .07, x - w / 2, y - .1, z); } } }
+  for (const z of zs) { const n = Math.round((x1 - x0) / 1.5), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * w, y = h(x, z); if (rnd() < .015) continue; const m = mesh(rough(new THREE.SphereGeometry(.8, 8, 5), .13), M.thicket, parent); foliage(m, M, M.laurel, 'round', .55); m.position.set(x + rnd(-.1, .1), y + rnd(.94, 1.04), z + rnd(-.08, .08)); m.scale.set(w * rnd(.68, .86), rnd(.4, .62), rnd(.3, .46)); m.rotation.y = rnd(-.15, .15); cyl(parent, M.timber, .03, .05, .75, x, y - .05, z, 5); if (i % 4 === 0) box(parent, M.timber, .07, 1.65, .07, x - w / 2, y - .1, z); } } }

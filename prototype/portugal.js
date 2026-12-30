@@ -13,6 +13,8 @@ const height = (x, z) => {
   const n = -z - 36, r = Math.hypot(x, z), side = S0(Math.abs(x), 140, 300);
   return -8.5 * S0(z, 21, 105) + S0(z, 150, 620) * (62 + 24 * Math.sin(x * .006 + .6)) + (S0(n, 0, 260) * 21 + S0(n, 160, 800) * (72 + 34 * Math.sin(x * .0052 + 2))) + wob(x, z) * Math.max(S0(z, 70, 190), S0(n, 14, 130), side * S0(dTrack(x, z), 5, 40)) * S0(r, 60, 170);
 };
+// The rock bed beside the porch: x, z, size, turn. Each rock is sunk by a third of its height
+const ROCKS = [[3.05, 7.65, .95, 1], [4.6, 7.3, 1.15, 3.4], [5.45, 8.15, .7, 2.2], [2.35, 8.2, .42, .5], [3.95, 8.45, .55, 5], [4.95, 8.75, .36, 1.6], [2.3, 7.35, .34, 2.8], [5.75, 7.35, .4, 4.4]];
 // Whitewashed neighbours along the same track. Those beside the pool have a blank wall toward it
 const NEAR = [
   { x: -43, z: -3, w: 17, d: 6.5, band: 'shut2', wing: -1, blank: 'r', door: .3, plot: [-60, -17, -22.6, 13], gate: -36 },
@@ -69,6 +71,10 @@ export default {
     // Raised beds in stone, boulders with plants beside the porch
     box(site, M.rubble, 4.6, 1.15, .45, -8.9, 0, 8.6); box(site, M.concrete, 4.7, .07, .56, -8.9, 1.15, 8.6); for (const x of [-11.1, -6.7]) box(site, M.rubble, .45, .85, 2.0, x, 0, 7.4); for (let i = 0; i < 6; i++) bush(site, M, -10.6 + i * .7, .95, 9.15, rnd(.25, .4), M[['laurel', 'hedge', 'bloom'][i % 3]]); box(site, M.rubble, 4.6, .55, .3, -8.9, 0, 9.5); box(site, M.soil, 4.4, .5, .6, -8.9, 0, 9.1);
 
+    // A planted bed for the rocks, with an edge of small stones
+    { const cx = 4.0, cz = 7.95, rim = (a) => [2.2 * (1 + .05 * Math.sin(a * 3 + 1)), 1.4 * (1 + .06 * Math.sin(a * 2 + 2))], s = new THREE.Shape(); for (let i = 0; i < 48; i++) { const a = i / 48 * 2 * PI, [p, q] = rim(a); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * p, -Math.sin(a) * q); } s.closePath(); const o = mesh(new THREE.ExtrudeGeometry(s, { depth: .11, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3 }), M.soil, site); o.rotation.x = -PI / 2; o.position.set(cx, .06, cz);
+      let a = 0; while (a < 2 * PI - .06) { const [p, q] = rim(a), l = rnd(.24, .4), w = rnd(.17, .24), e = Math.hypot(p * Math.sin(a), q * Math.cos(a)), m = a + l / e / 2; const k = soft(site, M.drystone, l, rnd(.2, .28), w, cx + Math.cos(m) * (p + .08), .03, cz + Math.sin(m) * (q + .08), .06); k.rotation.y = Math.atan2(p * Math.sin(m), q * Math.cos(m)) - 0 ; k.rotation.y = -Math.atan2(q * Math.cos(m), -p * Math.sin(m)); a += (l + .015) / e; }
+      for (const [x, z, r, m] of [[3.8, 7.75, .34, 'laurel'], [2.75, 8.6, .26, 'bloom'], [5.0, 8.05, .28, 'hedge'], [3.35, 8.85, .24, 'hedge'], [5.7, 8.75, .22, 'bloom'], [3.7, 6.95, .36, 'laurel'], [5.3, 6.95, .32, 'bloom'], [2.35, 7.8, .2, 'hedge'], [4.45, 8.95, .22, 'laurel']]) bush(site, M, x, .16, z, r, M[m]); }
     // ---------- Shell. Tower on the left, a long middle part, a wing with a timber porch on the right
     const H = 3.0, U = 3.25, TK = 6.7, WK = 6.6, K = 3.7, tn = .42, ZR = -3, RY = K + 6 * tn, BK = RY - 2 * tn, st = (o, i = 'dove') => ({ t: .3, outer: M[o], inner: M[i], style: win }), f0 = .03, wr = 3.5 * tn;
     box(low, M.concrete, 24.4, .45, 9.8, 1, -.45, -.3); box(low, M.floor, 23.8, .03, 9.2, 1, 0, -.3); box(low, M.flag, 6.7, .012, 9.1, -7.5, .03, -.3);
@@ -137,5 +143,5 @@ export default {
     { m: 'Rockingchair_01', p: [-10.0, 3.26, 3.2], r: 2.3, s: 1, f: 'up' }, { m: 'potted_plant_02', p: [-4.7, 3.25, 3.7], r: 0, s: 1.2, f: 'up' }, { m: 'potted_plant_01', p: [-6.2, 3.262, -1.3], r: 0, s: .85, f: 'up' },
     { m: 'mid_century_lounge_chair', p: [12.0, 3.25, 2.5], r: -2.3, s: .92, f: 'up' }, { m: 'horse_statue_01', p: [6.4, 4.05, .5], r: 1.57, s: 1, f: 'up' }, { m: 'potted_plant_02', p: [12.4, 3.25, -.85], r: 0, s: 1.3, f: 'up' }, { m: 'mid_century_lounge_chair', p: [11.1, 3.27, -3.6], r: -1.2, s: .92, f: 'up' }, { m: 'potted_plant_02', p: [-3.2, 3.25, -4.5], r: 0, s: 1, f: 'up' }, { m: 'outdoor_table_chair_set_01', p: [9.5, 3.2, 6.4], r: .4, s: 1, f: 'up' },
     { m: 'outdoor_table_chair_set_01', p: [10.6, .1, 11.6], r: .5, s: 1.15, f: 'site' }, { m: 'outdoor_table_chair_set_01', p: [-9.0, .1, 7.0], r: 1.8, s: 1, f: 'site' }, { m: 'stone_fire_pit', p: [13.2, .1, 15.4], r: 0, s: 1, f: 'site' }, { m: 'wooden_picnic_table', p: [9.5, .1, 6.2], r: 1.57, s: .9, f: 'site' }, { m: 'wine_barrel_01', p: [12.4, .1, 5.2], r: 0, s: 1, f: 'site' }, { m: 'covered_car', p: [11.6, .05, -8.8], r: 0, s: 1, f: 'site' },
-    ...[[3.2, .1, 7.5, .75, 1], [5.6, .1, 7.7, .7, 3], [3.7, .1, 8.5, .45, 2], [5.2, .1, 8.6, .4, 5], [2.4, .1, 8.0, .35, .5], [4.4, .55, 7.0, .85, 4], [6.3, .1, 9.3, .4, 2.2]].map(([x, y, z, s, r]) => ({ m: 'boulder_01', p: [x, y, z], r, s, f: 'site' })), { m: 'planter_box_02', p: [-2.4, .1, 3.7], r: 0, s: 1, f: 'site' }, { m: 'potted_plant_02', p: [3.0, .1, 3.8], r: 1, s: 1.5, f: 'site' }, { m: 'potted_plant_02', p: [-1.0, .1, 3.8], r: 2, s: 1.3, f: 'site' }],
+    ...ROCKS.map(([x, z, s, r]) => ({ m: 'boulder_01', p: [x, .2 - .3 * s, z], r, s, f: 'site' })), { m: 'planter_box_02', p: [-2.4, .1, 3.7], r: 0, s: 1, f: 'site' }, { m: 'potted_plant_02', p: [3.0, .1, 3.8], r: 1, s: 1.5, f: 'site' }, { m: 'potted_plant_02', p: [-1.0, .1, 3.8], r: 2, s: 1.3, f: 'site' }],
 };

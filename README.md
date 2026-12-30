@@ -16,6 +16,7 @@ Six homes are open to visit: a stone house in the Cotswolds, an apartment on the
 - **Look around from the air.** Drag to turn, scroll to come closer.
 - **Step inside.** Open the house up floor by floor, or stand in each room and look in every direction.
 - **Change the time of day.** The sun, sky, lamps and curtains all follow the slider.
+- **See it move.** Fires burn in the hearths, and the palace fountain runs. With reduced motion switched on, they hold still.
 - **Find a home** by country, price and number of rooms.
 
 | | |
@@ -24,6 +25,7 @@ Six homes are open to visit: a stone house in the Cotswolds, an apartment on the
 | ![The Italian house at dusk](docs/images/italy-dusk.jpg) | ![Sunlight in the English bedroom](docs/images/england-bedroom.jpg) |
 | ![The palace in Bavaria and its fountain](docs/images/germany-day.jpg) | ![The rustical villa in Portugal at dusk](docs/images/portugal-dusk.jpg) |
 | ![The glass villa above its lake](docs/images/canada-day.jpg) | ![Kitchen of the rustical villa](docs/images/portugal-kitchen.jpg) |
+| ![The royal bedroom of the palace](docs/images/germany-bedroom.jpg) | ![A log fire in the living room of the family house](docs/images/usa-living.jpg) |
 
 ## Built with
 

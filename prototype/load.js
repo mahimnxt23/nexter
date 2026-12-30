@@ -21,5 +21,6 @@ export async function unpack(id) {
   const geo = async (g) => { const [p, nn, uv, ix] = await Promise.all([F(g.p), get(g.n), F(g.u), get(g.i)]), o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(p, 3)); o.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(nn.buffer, nn.byteOffset, nn.byteLength), 4, true)); o.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); o.setIndex(new THREE.BufferAttribute(new Uint32Array(ix.buffer, ix.byteOffset, ix.byteLength / 4), 1)); return o; };
   const parts = {}; await Promise.all(Object.entries(head.parts).map(async ([k, l]) => { parts[k] = await Promise.all(l.map(async m => ({ m: m.m, c: m.c, g: await geo(m) }))); }));
   const spots = async (s) => ({ k: s.k, n: s.n, m: await F(s.m), c: await F(s.c) });
-  return { drapes: head.drapes || [], near: head.near || [], y: head.y, mats: head.mats, parts, bp: await F(head.bp), ground: await geo(head.ground), grass: await spots(head.grass), far: await Promise.all(head.far.map(spots)) };
+  const plants = {}; for (const [k, l] of Object.entries(head.plants || {})) plants[k] = await Promise.all(l.map(async e => ({ k: e.k, m: e.m, at: await F(e.at) })));
+  return { plants, fires: head.fires || [], spray: head.spray || [], drapes: head.drapes || [], near: head.near || [], y: head.y, mats: head.mats, parts, bp: await F(head.bp), ground: await geo(head.ground), grass: await spots(head.grass), far: await Promise.all(head.far.map(spots)) };
 }

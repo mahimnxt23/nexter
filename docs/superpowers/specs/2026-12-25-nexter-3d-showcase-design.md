@@ -67,7 +67,7 @@ Drone footage of real places. Each house stands in its own landscape at full sca
 
 - **Blueprint opening, realistic result.** Each house first appears as a line drawing on a navy grid, then turns into the finished house from the centre outwards. "Draw it again" replays it.
 - **Outside:** photographed materials, a physical sky, soft contact shadows, and a few scanned trees rather than many simple ones.
-- **Inside:** each room is a path-traced 360° picture, rendered from the same model for day (curtains open) and for dusk (curtains closed). The time slider blends the two, and the curtains slide across the windows in between. The visitor can look around and zoom, but not walk.
+- **Inside:** each room is a path-traced 360° picture, rendered from the same model for day (curtains open) and for dusk (curtains closed). The time slider blends the two, and the curtains slide across the windows in between. The visitor can look around and zoom, but not walk. Fires burn live: moving flames are drawn over the picture, behind a mask of whatever stands in front of the hearth.
 - **Whole home, roof off** stays live 3D.
 
 - Colours: existing gold `#c69963` and `#b28451`, navy `#101d2c`, off-white `#f9f7f6`.
@@ -122,7 +122,7 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 | Modern Glass Villa | `glass-villa` | Canada, 6 rooms, 450 m², $2,750,000 | Round plan, stacked circular roofs, full glass ring, wraparound balcony | Lounge, kitchen, dining, bedroom, bathroom, study |
 | Cozy Country House | `country-house` | UK, 4 rooms, 250 m², $850,000 | Honey-coloured stone gable, slate roof, timber porch, curved gravel drive | Living, kitchen, reading room, bedroom, bathroom |
 | Large Rustical Villa | `rustical-villa` | Portugal, 6 rooms, 480 m², $1,950,000 | Timber cladding, stone piers, open timber truss, long pool | Great room, kitchen, main bedroom, bathroom, guest room, pool terrace |
-| Majestic Palace House | `palace-house` | Germany, 18 rooms, 4230 m², $9,500,000 | Yellow façade, corner towers with steep dark roofs, arched windows, hedges | Entrance hall, ballroom, kitchen, library, dining room, royal bedroom, bathroom |
+| Majestic Palace House | `palace-house` | Germany, 18 rooms, 4230 m², $9,500,000 | Yellow façade, corner towers with steep dark roofs, arched windows, hedges | Entrance hall, ballroom, dining room, kitchen, library, royal bedroom, green bedroom, tower bedroom, bathroom |
 | Modern Family Apartment | `family-apartment` | Italy, 3 rooms, 180 m², $600,000 | White volumes, black frames, glass balcony, pool terrace above the sea | Living, kitchen, bedroom, bathroom, poolside |
 
 **Surroundings.** No two houses share a setting, and not every house has trees around it. All six are built in the prototype.
@@ -143,6 +143,8 @@ Facts stay as they are on the current site. Featured rooms are the ones modelled
 **Windows and curtains.** Every window of a lived-in room, on every floor, has curtains or a blind; garages do not. They are open by day, close as the lamps come on (about 17:45 to 19:15) and open again after sunrise (about 5:45 to 7:00), in the outside, plan and room views alike. They glide when the time jumps, and closed fabric glows softly from outside. Lit windows of neighbouring houses close too. Light may only enter a room through a window the visitor can see in that room.
 
 **Bedrooms.** The number of bedrooms is shown with the other facts wherever a home is listed. Cozy Country House and Modern Family Apartment have one each, the palace six and the others two.
+
+**Plants and water.** Shrubs, hedges and clipped trees are clusters of real leaves over a dark core, built in the visitor's browser from a list of places. The palace fountain is drawn on the graphics card. Fires and water hold still when the visitor prefers reduced motion.
 
 **Neighbours.** No home stands alone. Neighbouring houses use the same materials and care as the home, with real windows, chimneys, gardens and walls, but are never entered. They stand along the same road as the home. Dry-stone walls are about 1.35 m high and the rendered Italian walls about 2.45 m. A pool is always screened: closed boards to 2.7 m, a tall hedge toward the nearest neighbour, frosted glass on the open side, and no neighbour's window facing it. A script checks the sight lines from the road, the neighbours' windows and the open side.
 
