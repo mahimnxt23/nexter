@@ -5,8 +5,8 @@ const store = !DEV && typeof caches !== 'undefined' ? caches.open(SHELF).catch((
 let sizes = {}, vers = {};
 export const sized = (async () => {
   const s = await store; let r;
-  try { r = await fetch(LIST, { cache: 'no-cache', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(LIST + ' ' + r.status); s?.put(LIST, r.clone()).catch(() => {}); } catch (e) { r = await s?.match(LIST); if (!r) throw e; }
-  sizes = await r.json(); vers = sizes.v || {};
+  try { r = await fetch(LIST, { cache: 'no-cache', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(LIST + ' ' + r.status); const t = await r.text(); sizes = JSON.parse(t); s?.put(LIST, new Response(t)).catch(() => {}); } catch (e) { r = await s?.match(LIST); if (!r) throw e; sizes = await r.json(); }
+  vers = sizes.v || {};
 })(); sized.catch(() => {});
 export const needs = (id) => sizes.homes[id];
 export const keyOf = (path) => vers[path] ? path + '?v=' + vers[path] : path;
@@ -22,8 +22,8 @@ const files = new Map();
 function file(path) {
   let f = files.get(path); if (f) return f; f = { got: 0, ears: new Set() }; files.set(path, f); const tell = () => { for (const e of f.ears) e(); };
   f.blob = (async () => {
-    await sized.catch(() => {}); const url = keyOf(path), s = vers[path] ? await store : null, had = await s?.match(url).catch(() => null);
-    const b = had ? await had.blob() : await read(url, (n) => { f.got = n; tell(); }); if (s && !had) s.put(url, new Response(b, { headers: { 'content-type': b.type } })).catch(() => {});
+    await sized.catch(() => {}); const url = keyOf(path), s = vers[path] ? await store : null, right = (b) => !sizes[path] || b.size === sizes[path]; let had = await s?.match(url).then(r => r?.blob()).catch(() => null); if (had && !right(had)) had = null; // a damaged copy is fetched again
+    const b = had || await read(url, (n) => { f.got = n; tell(); }); if (!had && b.type.startsWith('text/html')) throw new Error(url + ' is a page'); if (s && !had && right(b)) s.put(url, new Response(b, { headers: { 'content-type': b.type } })).catch(() => {});
     f.done = true; tell(); return b;
   })(); f.blob.catch(() => files.delete(path)); return f;
 }

@@ -11,7 +11,7 @@ export const breathe = (ms = 5) => gate ? gate.then(frame) : performance.now() -
 
 // Pictures are decoded away from the main thread
 export async function picture(t, path) { const file = await bytes(path); if (gate) await gate; const b = await createImageBitmap(file, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); t.image = b; t.flipY = false; t.needsUpdate = true; t.onUpdate = () => { b.close(); t.onUpdate = null; }; return t; } // the graphics card has its own copy, so the picture leaves main memory
-export const fill = (t) => t.userData.ready ||= (t.addEventListener('dispose', function gone() { t.removeEventListener('dispose', gone); t.userData.ready = null; }), picture(t, t.userData.url));
+export const fill = (t) => t.userData.ready ||= (t.addEventListener('dispose', function gone() { t.removeEventListener('dispose', gone); t.userData.ready = null; }), picture(t, t.userData.url).catch((e) => { t.userData.ready = null; throw e; })); // after a failure the next visitor tries again
 // The large room pictures go to the graphics card in strips, one per frame, so that the view never stops for them. two: only the first two colours are of use
 export async function strips(R, path, two) {
   const b = await createImageBitmap(await bytes(path), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), gl = R.getContext(), st = R.state, tex = gl.createTexture(), T = gl.TEXTURE_2D, { width: w, height: h } = b, H = Math.max(64, Math.ceil(h / 10));
