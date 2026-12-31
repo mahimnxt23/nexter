@@ -3,7 +3,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 // A living sea for rooms that look into water: light patterns, surface seen from below, a sandbar shark and small fish. All of it runs from one clock
 export const LEVEL = 5.4; // height of the water above the channel floor, in metres
 const SUN = new THREE.Vector3(.3, -1, -.2).normalize();
-export const U = { t: { value: 0 }, cau: { value: null }, sunD: { value: SUN }, eye: { value: new THREE.Vector3() }, sa: { value: [new THREE.Vector3(), new THREE.Vector3()] }, sb: { value: [new THREE.Vector3(), new THREE.Vector3()] }, far: { value: 0 }, grit: { value: null }, night: { value: 0 }, lit: { value: 1 } };
+export const U = { t: { value: 0 }, cau: { value: null }, sunD: { value: SUN }, eye: { value: new THREE.Vector3() }, sa: { value: [new THREE.Vector3(), new THREE.Vector3()] }, sb: { value: [new THREE.Vector3(), new THREE.Vector3()] }, far: { value: 0 }, grit: { value: null }, night: { value: 0 }, lit: { value: 1 }, indoor: { value: 0 } };
 
 export const NOISE = `
 float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -23,7 +23,7 @@ const RING = `void ring(float d,float side,out vec3 p,out vec3 t){const float X=
 // Lamps stand in both walls of the channel, LAMPS on each side
 const LAMPS = 14, ALONG = `float alongOf(vec2 p){const float X=${AX.toFixed(1)},Z=${AZ.toFixed(1)},R=${CR.toFixed(1)},Q=${Q1.toFixed(5)};vec2 q=p+vec2(0.,Z+R),a=abs(q);if(a.x<=X)return q.y>0.?q.x:2.*X+2.*Q+2.*Z-q.x;if(a.y<=Z)return q.x>0.?X+Q+(Z-q.y):-X-Q-(Z-q.y);vec2 e=vec2(a.x-X,a.y-Z);float g=atan(e.x,e.y)*R;if(q.y>0.)return q.x>0.?X+g:-X-g;float m=X+2.*Q+2.*Z-g;return q.x>0.?m:-m;}`;
 export const WATER = `
-uniform float t,far,night,lit;uniform sampler2D cau,grit;uniform vec3 sunD,eye,sa[2],sb[2];const float H=${LEVEL.toFixed(2)};
+uniform float t,far,night,lit,indoor;uniform sampler2D cau,grit;uniform vec3 sunD,eye,sa[2],sb[2];const float H=${LEVEL.toFixed(2)};
 ${RING}
 ${ALONG}
 vec3 haze(vec3 d){float u=d.y;vec3 c=mix(vec3(.004,.050,.068),vec3(.010,.140,.175),smoothstep(-.8,.05,u));c=mix(c,vec3(.045,.36,.42),pow(max(u,0.),1.3));return mix(c,vec3(.002,.030,.045)*(1.+.8*max(-u,0.)),night);}
@@ -33,7 +33,7 @@ float shade(vec3 p){return shade1(p,sa[0],sb[0])*shade1(p,sa[1],sb[1]);}
 vec3 lamps(vec3 p,vec3 n){if(night<.01||lit<.5)return vec3(0.);float k=${(ROUND/LAMPS).toFixed(4)},i=floor(alongOf(p.xz)/k+.5)*k;vec3 s=vec3(0.),q,u;for(float j=-1.;j<=1.;j+=2.){ring(i,j*4.25,q,u);q.y=2.5;vec3 L=q-p;float r=length(L),w=1.-min(1.,r/7.);s+=vec3(.42,.92,1.)*exp(-r*vec3(.32,.08,.06))*w*w*(.35+.65*max(dot(n,L/r),0.))*5.5/(1.+r*r*.8);}return s*night;}
 vec3 lightAt(vec3 p,vec3 n,float self){float dep=max(0.,H-p.y);vec3 att=exp(-dep*vec3(.24,.05,.045));float s=max(dot(n,-sunD),0.),sh=self>.5?1.:shade(p);
  vec3 sun=vec3(1.,.97,.88)*att*s*(.30+2.3*caus(p))*sh;vec3 amb=mix(vec3(.03,.13,.14),vec3(.24,.62,.64),pow(max(n.y*.5+.5,0.),1.4))*mix(.75,1.,sh);return (sun*1.75+amb*.78*exp(-dep*.06))*mix(1.,.025,night)+lamps(p,n)+night*self*vec3(.10,.24,.27)*(.35+.65*max(dot(n,normalize(eye-p)),0.));}
-float dryOf(vec3 d){return eye.z<-4.55?(-4.5-eye.z)/max(d.z,.02):0.;} // metres of dry room before the water starts, seen from the lounge
+float dryOf(vec3 d){return indoor>.5?(-4.5-eye.z)/max(d.z,.02):0.;} // metres of dry room before the water starts, seen from the lounge
 vec3 through(vec3 c,vec3 p){vec3 d=p-eye;float l=length(d);d/=max(l,1e-4);l=max(0.,l-dryOf(d));return c*exp(-l*vec3(.17,.060,.052))+haze(d)*(1.-exp(-l*vec3(.11,.075,.072)));}
 `;
 
@@ -55,7 +55,7 @@ uniform float t;varying vec2 v;const vec3 W[20]=vec3[20](vec3(2.,0.,4.13),vec3(0
 void wave(vec2 p,out vec2 g,out vec3 h){g=vec2(0.);h=vec3(0.);for(int i=0;i<20;i++){vec2 k=W[i].xy*6.2831853;float q=length(W[i].xy),a=.0300/pow(q,2.05),f=dot(k,p)+W[i].z+t*1.15*sqrt(q)*(i%2==0?1.:-1.),s=sin(f)*a,c=cos(f)*a;g+=k*c;h-=vec3(k.x*k.x,k.y*k.y,k.x*k.y)*s;}}
 void main(){vec2 g,p=v;vec3 h;const float D=.115;for(int i=0;i<3;i++){wave(p,g,h);p=v-D*g;}wave(p,g,h);float d=(1.+D*h.x)*(1.+D*h.y)-D*D*h.z*h.z;gl_FragColor=vec4(min(.30/(abs(d)+.10),2.4),0.,0.,1.);}` });
   const s = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), c = new THREE.Camera(); q.frustumCulled = false; s.add(q); U.cau.value = rt.texture;
-  return (r) => { r.setRenderTarget(rt); r.render(s, c); r.setRenderTarget(null); };
+  return Object.assign((r) => { r.setRenderTarget(rt); r.render(s, c); r.setRenderTarget(null); }, { ready: (r) => { const old = r.getRenderTarget(); r.setRenderTarget(rt); const p = r.compileAsync(s, c); r.setRenderTarget(old); return p; } });
 }
 
 // The mouth: how far a point of the underside belongs to the lower jaw. The narrow band where this rises stretches into the inside of the mouth when it opens
@@ -156,7 +156,7 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;float s=-
 }
 
 // ---------- The channel itself: sandy floor, concrete sides, the surface from below, stones and sea grass
-export function channel(half = 4.5) {
+export async function channel(half = 4.5, rest = () => null) {
   const o = new THREE.Group(), mat = (fs, vs, extra = {}) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...U, ...extra }, vertexShader: vs || 'varying vec3 w,n;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: NOISE + WATER + 'varying vec3 w,n;' + fs });
   const add = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.updateMatrixWorld(); o.add(q); return q; }, W = 64, far = -AZ - CR;
   add(new THREE.PlaneGeometry(W, W).rotateX(-Math.PI / 2), mat(`
@@ -165,12 +165,12 @@ float dune(vec2 p){float a=n3(vec3(p*.7,1.))*2.2;return .5+.5*sin(p.x*8.5+a*4.+p
 void main(){vec2 p=w.xz;float e=.03,h=dune(p);vec3 N=normalize(vec3((h-dune(p+vec2(e,0.)))*.55,1.,(h-dune(p+vec2(0.,e)))*.55));float g=dot(texture2D(grit,p/.55).rgb,vec3(.45))+.25*(n3(vec3(p*60.,2.))-.5),b=f3(vec3(p*.9,8.));
  vec3 c=mix(vec3(.50,.44,.33),vec3(.70,.64,.50),b)*(.45+.75*g)*(.84+.16*h);c*=1.-.22*smoothstep(.55,.85,f3(vec3(p*19.,5.)));
  float edge=smoothstep(.9,.0,off(p));c*=1.-.35*edge;float foot=smoothstep(1.72,1.68,abs(p.x)+.05*b)*step(-5.,p.y);if(foot>0.){vec3 s=vec3(.42,.43,.40)*(.8+.35*f3(vec3(p*5.,3.)));c=mix(c,s*(1.-.4*smoothstep(.45,.7,b)),foot);N=mix(N,vec3(0.,1.,0.),foot);}
- float un=smoothstep(2.6,1.0,abs(p.x))*step(-5.,p.y);vec3 l=lightAt(w,N,0.);gl_FragColor=vec4(through(c*l*(1.-.22*un),w),1.);}`));
+ float un=smoothstep(2.6,1.0,abs(p.x))*step(-5.,p.y);vec3 l=lightAt(w,N,0.);gl_FragColor=vec4(through(c*l*(1.-.22*un),w),1.);}`), 0, 0, far);
   const wall = mat(`
 varying vec2 run;void main(){vec3 N=normalize(n);vec2 p=vec2(run.x,w.y);float m=f3(vec3(p*vec2(1.1,.8),run.y)),f=n3(vec3(p*38.,run.y)),d=n3(vec3(p.x*3.5,p.y*.35,2.+run.y));vec3 T=texture2D(grit,p/2.6).rgb,T2=texture2D(grit,p.yx/.83+.3).rgb;float lum=dot(T,vec3(.4))*dot(T2,vec3(.33))*2.6;vec3 c=mix(vec3(.25,.26,.24),vec3(.42,.42,.38),m)*(.55+.75*lum)*(.80+.28*d);
  float jx=abs(fract(p.x/3.+.5)-.5)*3.,jy=abs(p.y-2.7);c*=1.-.6*smoothstep(.022,.008,min(jx,jy));vec2 k=vec2(abs(abs(fract(p.x/3.)-.5)*3.-.75),abs(abs(p.y-2.7)-1.35));c*=1.-.6*smoothstep(.030,.020,length(k));
  float al=smoothstep(.44,.80,.25*lum+.8*f3(vec3(p*vec2(2.2,1.4),9.+run.y))+.35*smoothstep(1.3,.0,p.y)+.30*smoothstep(4.3,5.3,p.y));c=mix(c,vec3(.10,.125,.065)*(.4+1.3*lum),al*.58);
- vec3 l=lightAt(w,normalize(N+vec3(0.,.55,0.)+.12*(f-.5)),0.);l*=mix(.7,1.,smoothstep(0.,.7,p.y));vec3 o=c*l;float inner=step(run.y,0.);if(inner>.5&&eye.z<-4.55)discard;
+ vec3 l=lightAt(w,normalize(N+vec3(0.,.55,0.)+.12*(f-.5)),0.);l*=mix(.7,1.,smoothstep(0.,.7,p.y));vec3 o=c*l;float inner=step(run.y,0.);if(inner>.5&&indoor>.5)discard;
  if(lit>.5){float k=${(ROUND/LAMPS).toFixed(4)},a=alongOf(w.xz);a=(fract(a/k+.5)-.5)*k;float q=length(vec2(a,w.y-2.5));o=mix(o,mix(vec3(.10,.11,.11),vec3(2.2,3.6,3.8),night),smoothstep(.13,.11,q));o=mix(o,vec3(.03)*l,smoothstep(.02,.012,abs(q-.13)));}
  if(inner>.5&&abs(w.z+4.5)<.05&&N.z>.5){vec2 q=vec2(abs(w.x)-4.35,w.y-1.45),e=abs(q)-vec2(2.45,1.10);float m=max(e.x,e.y);if(m<.09){vec3 r=normalize(w-eye),z=w+r*min((r.x>0.?7.2-w.x:-7.2-w.x)/(abs(r.x)<1e-3?1e-3:r.x),6.7/max(-r.z,.02));float back=step(-11.1,-z.z)*step(-z.z,11.3);vec3 in1=mix(vec3(.10,.085,.07),vec3(.30,.20,.12)*(.75+.25*sin(z.x*84.)),back)*(1.1+.9*exp(-1.4*abs(z.y-2.7)))*step(.02,z.y);in1+=vec3(1.,.72,.42)*.9*smoothstep(.10,.0,abs(z.y-2.62))*back;if(z.y<.05)in1=vec3(.12,.09,.065);float fr=pow(1.-max(dot(-r,N),0.),4.);vec3 g=mix(in1*mix(vec3(.75),vec3(2.1,1.35,.85),night),haze(reflect(r,N))*.6,.06+.7*fr);float bar=min(abs(abs(q.x)-.82),1.)-.03;g=mix(g,vec3(.02,.022,.022)*l,max(smoothstep(-.005,.005,m),smoothstep(.005,-.005,bar)));o=g;}}
  gl_FragColor=vec4(through(o,w),1.);}`, 'attribute vec2 along;varying vec2 run;varying vec3 w,n;void main(){w=position;n=normal;run=along;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}');
@@ -181,11 +181,11 @@ vec3 air(vec3 r){vec3 c=mix(vec3(.62,.80,.92),vec3(.20,.44,.78),smoothstep(0.,.9
  vec3 hb=vec3(9.,LEVEL_+7.,${(-far - half - .8).toFixed(1)}),ro=w-vec3(0.,0.,${far.toFixed(1)}),iv=1./(r+vec3(1e-5)),k0=(-hb-ro)*iv,k1=(hb-ro)*iv,mi=min(k0,k1),ma=max(k0,k1);float kn=max(mi.x,max(mi.y,mi.z)),kf=min(ma.x,min(ma.y,ma.z));if(kn>0.&&kf>kn){vec3 q=ro+r*kn;float along=mi.x>mi.z?q.z:q.x;q.x=along;float y=q.y-LEVEL_;vec3 v=vec3(.86,.85,.80);float gl=step(.7,y)*step(y,3.)+step(4.,y)*step(y,6.2);gl*=step(.12,abs(fract(along/3.6)-.5)*2.);c*=mix(1.,.03,night);if(night>.01)c+=vec3(1.,.55,.24)*gl*night*.9;else c=mix(v*(y>3.?.80:.66),mix(vec3(.07,.10,.11),vec3(.22,.34,.42),clamp(y*.13+.25*sin(q.x*.6),0.,1.)),gl*.94);}else c*=mix(1.,.03,night);return c;}
 void main(){float l=length(w-eye);vec2 g=slope(w.xz)*mix(1.,.35,smoothstep(4.,26.,l));vec3 D=normalize(w-eye),N=normalize(vec3(g.x,1.,g.y));vec3 r=refract(D,-N,1.333);vec3 m=reflect(D,-N);m.y=-abs(m.y);
  float dn=w.y/max(-m.y,.02);vec3 fl=w+m*min(dn,12.);vec3 mir=mix(haze(m)*1.25,vec3(.55,.52,.40)*vec3(.34,.86,.84)*(.75+.35*n3(vec3(fl.xz*.8,3.))),exp(-min(dn,30.)*.17));
- vec3 c=mir;if(dot(r,r)>0.){float ci=max(dot(D,N),0.),F=.02+.98*pow(1.-ci,5.);float win=smoothstep(.655,.70,ci);F=mix(1.,F,win);c=mix(air(r),mir,F);}gl_FragColor=vec4(through(c,w),1.);}`.replaceAll('LEVEL_', LEVEL.toFixed(2))), 0, LEVEL, 0);
+ vec3 c=mir;if(dot(r,r)>0.){float ci=max(dot(D,N),0.),F=.02+.98*pow(1.-ci,5.);float win=smoothstep(.655,.70,ci);F=mix(1.,F,win);c=mix(air(r),mir,F);}gl_FragColor=vec4(through(c,w),1.);}`.replaceAll('LEVEL_', LEVEL.toFixed(2))), 0, LEVEL, far);
   let s = 11; const r = (a = 0, b = 1) => { s = s * 16807 % 2147483647; return a + (b - a) * s / 2147483647; };
   const rock = mat('void main(){vec3 N=normalize(n);float m=f3(w*2.3),f=n3(w*26.);vec3 A=abs(N);A/=A.x+A.y+A.z;vec3 T=(texture2D(grit,w.yz/.6)*A.x+texture2D(grit,w.xz/.6)*A.y+texture2D(grit,w.xy/.6)*A.z).rgb;vec3 c=mix(vec3(.20,.19,.165),vec3(.44,.41,.34),m)*(.35+1.1*dot(T,vec3(.4)));float al=smoothstep(.45,.7,f3(w*4.+5.)+.25*N.y);c=mix(c,mix(vec3(.11,.15,.06),vec3(.30,.16,.17),step(.62,n3(w*3.+2.))),al*.7);gl_FragColor=vec4(through(c*lightAt(w,normalize(N+.25*(vec3(f,n3(w*30.),n3(w*28.+4.))-.5)),0.)*smoothstep(-.12,.25,w.y+.05),w),1.);}', 'varying vec3 w,n;void main(){vec4 p=instanceMatrix*vec4(position,1.);w=p.xyz;mat3 m=mat3(instanceMatrix);n=normalize(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));gl_Position=projectionMatrix*viewMatrix*p;}');
   const hs = (x, y, z) => { const q = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return (q - Math.floor(q)) * 2 - 1; }, mx = THREE.MathUtils.lerp, vn = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), f = (q) => q * q * (3 - 2 * q), a = f(x - X), b = f(y - Y), c = f(z - Z), g = (i, j) => mx(hs(X, Y + i, Z + j), hs(X + 1, Y + i, Z + j), a); return mx(mx(g(0, 0), g(1, 0), b), mx(g(0, 1), g(1, 1), b), c); };
-  const v = new THREE.Vector3(), lump = (k) => { let g = new THREE.IcosahedronGeometry(1, 18); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g, 1e-4); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); let d = .62, q = .55, e = 1.25; for (let j = 0; j < 5; j++) { d += q * Math.abs(vn(v.x * e + k, v.y * e + j * 5, v.z * e - k)); q *= .52; e *= 2.1; } p.setXYZ(i, v.x * d, v.y * d * .62, v.z * d); } g.computeVertexNormals(); return g; }, lumps = [1, 4, 9, 15].map(lump), places = [];
+  const v = new THREE.Vector3(), lump = (k) => { let g = new THREE.IcosahedronGeometry(1, 18); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g, 1e-4); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); let d = .62, q = .55, e = 1.25; for (let j = 0; j < 5; j++) { d += q * Math.abs(vn(v.x * e + k, v.y * e + j * 5, v.z * e - k)); q *= .52; e *= 2.1; } p.setXYZ(i, v.x * d, v.y * d * .62, v.z * d); } g.computeVertexNormals(); return g; }, lumps = [], places = []; for (const k of [1, 4, 9, 15]) { await rest(); lumps.push(lump(k)); } await rest();
   const sets = lumps.map(() => []), pt = new THREE.Vector3(), tn = new THREE.Vector3(), D = new THREE.Object3D(); for (let i = 0; i < 96; i++) { const d = r(0, ROUND), side = (i % 2 ? 1 : -1) * r(2.7, 4.1); ring(d, side, pt, tn); if (Math.abs(pt.x) < 2.5 && pt.z > -5) continue; const k = r(.18, .80) * (i % 5 ? .7 : 1.15); D.position.set(pt.x, k * .22, pt.z); D.rotation.y = r(0, 6); D.scale.set(k * r(.9, 1.4), k, k); D.updateMatrix(); sets[i % 4].push(D.matrix.clone()); places.push([pt.x, pt.z, k]); }
   sets.forEach((l, i) => { const q = new THREE.InstancedMesh(lumps[i], rock, l.length); l.forEach((m, j) => q.setMatrixAt(j, m)); q.frustumCulled = false; o.add(q); });
   const inside = (x, z) => { const a = Math.abs(x) - AX, b = Math.abs(z - far) - AZ; return half - Math.abs(Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - CR); };
