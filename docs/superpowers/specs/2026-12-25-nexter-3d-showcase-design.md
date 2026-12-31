@@ -238,6 +238,16 @@ Commit rules:
 
 GitHub Pages publishes the root of `main`, so merging phase 1 would break the live page. Phases 1 to 6 therefore merge into a long-lived `showcase` branch, and `main` keeps the current site until launch. **(call)** This is a deliberate exception to the few-branches rule.
 
+**New look and hosting (2026-12-31):** at the owner's request the site moved to Vercel, `nexter-3d.vercel.app`, built locally and uploaded ready-made. The first page, the preloader and the panel beside a home were redesigned:
+
+- **Colours:** chalk `#edf1f3` for panels and the list of homes, ink `#10263f`, slate `#4c6176`, night `#02060c`, and sun yellow `#ffb81f` only for what can be acted on. **Type:** Archivo in two widths.
+- **First page:** the question "Where would you like to live?" above a list of the seven places. Pointing at one turns the globe to it and opens its picture on the pin.
+- **List of homes:** moving across a picture wipes from day to evening.
+- **Loading:** a house is drawn on the edge of the world while the sun rises behind it with the real progress.
+- **Beside a home:** one panel with the facts, three views (outside, ground floor, upper floor) and a picture on the door of every room. It folds away. The view moves aside so nothing important lies behind it. On an upright phone it is a sheet at the foot.
+
+This replaces the navy and gold look and the typefaces named earlier in this document.
+
 ## Needs the owner's approval at the time
 
 - Connecting the Netlify account (end of phase 1) and choosing the site name or domain.
