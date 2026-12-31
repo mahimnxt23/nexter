@@ -2,7 +2,7 @@
 
 A real-estate site where every home is a 3D place you can visit. Pick a home on the globe, fly down to it, look around from the air, then step inside.
 
-**Live preview: [nexter-3d.vercel.app](https://nexter-3d.vercel.app)**
+**Live preview: [nexter-3d.vercel.app](https://nexter-3d.vercel.app)**, with a copy at [nexter-3d.netlify.app](https://nexter-3d.netlify.app)
 
 ![The first page: a list of places to live, and the globe turned to the one that is pointed at](docs/images/globe.jpg)
 
@@ -16,7 +16,7 @@ Seven homes are open to visit: a stone house in the Cotswolds, an apartment on t
 - **Change the time of day.** The sun, sky, lamps and curtains all follow the slider.
 - **See it move.** Fires burn in the hearths, the palace fountain runs, and two sharks hunt in the channel round the Bodrum villa. With reduced motion switched on, they hold still.
 - **Go under water.** The Bodrum villa has a glass tunnel and a lounge below the surface, and you can swim beside a shark.
-- **Compare day and night.** Move across a home's picture in the list to bring on the evening.
+- **Compare day and night.** Point at a home's picture in the list to bring on the evening.
 - **Find a home** by country, price and number of rooms.
 
 | | |
@@ -35,7 +35,7 @@ Seven homes are open to visit: a stone house in the Cotswolds, an apartment on t
 - [GSAP](https://gsap.com) for camera flights and page motion
 - [Vite](https://vite.dev) for development and builds
 - [Blender](https://www.blender.org) Cycles for the 360° room pictures
-- [Vercel](https://vercel.com) for hosting
+- [Vercel](https://vercel.com) and [Netlify](https://www.netlify.com) for hosting
 
 The buttons, sliders, dropdown and tick box are custom-made, with keyboard support. Visitors who prefer reduced motion get calmer transitions.
 
@@ -57,7 +57,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` writes the finished site to `prototype/dist`. `vercel build --prod` followed by `vercel deploy --prebuilt --prod`, both in `prototype/`, publishes it.
+`npm run build` writes the finished site to `prototype/dist`. `vercel build --prod` followed by `vercel deploy --prebuilt --prod`, both in `prototype/`, publishes it on Vercel. For the copy on Netlify, run `netlify deploy --prod --no-build --dir <full path to prototype/dist>` in the root folder.
 
 The houses are described in code, one file each (`country.js`, `italy.js`, `usa.js`, `canada.js`, `portugal.js`, `germany.js` and `turkey.js`), and packed into compact files ahead of time. The sharks, fish and water of the Bodrum villa are in `sea.js`, `sharks.js` and `aquarium.js`. After changing a house, or any file in `public/`, run `npm run pack`. It needs `ffmpeg` and `cwebp` on your path.
 
@@ -65,7 +65,7 @@ The houses are described in code, one file each (`country.js`, `italy.js`, `usa.
 
 | Path | Contents |
 |---|---|
-| `prototype/` | The 3D site, which is what Vercel publishes |
+| `prototype/` | The 3D site, which is what Vercel and Netlify publish |
 | `docs/` | The design document and the pictures above |
 | `index.html`, `css/`, `sass/`, `img/` | The original static version of Nexter, kept for reference |
 

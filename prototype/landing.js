@@ -31,8 +31,10 @@ for (const h of HOMES) { const li = make('li'), a = make('a'), [area, land] = h.
 for (const h of HOMES) {
   const li = make('li'); li.id = 'home-' + h.slug; const words = make('div', 'words'), pic = make('span', 'pic');
   const a = make('a', 'card'); a.href = route(h); a.setAttribute('aria-label', 'Fly to ' + h.name + ', ' + h.place + ', ' + facts(h) + ', ' + usd(h.price));
-  for (const t of ['day', 'dusk']) { const i = new Image(1400, 875); i.loading = 'lazy'; i.decoding = 'async'; i.fetchPriority = 'low'; i.className = t; i.alt = t === 'day' ? h.alt : ''; i.src = '/land/' + h.id + '_' + t + '.webp'; pic.append(i); }
-  words.append(make('h3', '', h.name), make('p', 'where', h.place), make('p', 'facts', facts(h)), make('strong', '', usd(h.price)), make('span', 'go', 'Fly there')); a.append(pic, words); pic.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = pic.getBoundingClientRect(); pic.style.setProperty('--x', Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)).toFixed(1) + '%'); if (!pic.wipe) pic.wipe = setTimeout(() => pic.classList.add('wiping'), 250); }); pic.addEventListener('pointerleave', () => { clearTimeout(pic.wipe); pic.wipe = 0; pic.classList.remove('wiping'); pic.style.removeProperty('--x'); }); follow(a, h); a.addEventListener('pointerenter', () => soon(h)); a.addEventListener('focus', () => soon(h)); li.append(a); $('#homeList').append(li);
+  // The evening picture waits for the day one: it lies outside its frame, where a browser would never count it as in view
+  const shot = (t, alt) => { const i = new Image(1400, 875); i.decoding = 'async'; i.fetchPriority = 'low'; i.alt = alt; i.dataset.src = '/land/' + h.id + '_' + t + '.webp'; return i; };
+  const day = shot('day', h.alt), dusk = shot('dusk', ''), eve = make('span', 'dusk'); day.loading = 'lazy'; day.onload = () => { dusk.src = dusk.dataset.src; }; day.src = day.dataset.src; eve.append(dusk); pic.append(day, eve);
+  words.append(make('h3', '', h.name), make('p', 'where', h.place), make('p', 'facts', facts(h)), make('strong', '', usd(h.price)), make('span', 'go', 'Fly there')); a.append(pic, words); follow(a, h); a.addEventListener('pointerenter', () => soon(h)); a.addEventListener('focus', () => soon(h)); li.append(a); $('#homeList').append(li);
 }
 
 // Pins are real links that follow the globe
