@@ -8,7 +8,9 @@ const facts = (h) => sizeOf(h) + ', ' + h.area.toLocaleString('en-US') + ' m²';
 let go = null, wish = null, broken = false;
 
 // Where the globe sits, so that the still picture and the live one line up
-export function frame(w = innerWidth, h = innerHeight) { return w / h < 1 || w <= 820 ? { x: w * .5, y: h * .5 + w * .56, r: Math.min(w * .66, h * .36) } : { x: w * .705, y: h * .6, r: Math.min(w * .315, h * .53) }; }
+// Upright phones and narrow windows get the panel as a sheet at the foot. The same rule stands in style.css
+const slim = matchMedia('(max-width:820px) and (min-height:481px)'); export const small = () => slim.matches;
+export function frame(w = innerWidth, h = innerHeight) { return w / h < 1 || (w <= 820 && h > 480) ? { x: w * .5, y: h * .5 + w * .56, r: Math.min(w * .66, h * .36) } : { x: w * .705, y: h * .6, r: Math.min(w * .315, h * .53) }; }
 const fit = () => { const f = frame(), s = page.style; s.setProperty('--gx', f.x + 'px'); s.setProperty('--gy', f.y + 'px'); s.setProperty('--gr', f.r + 'px'); }; fit(); addEventListener('resize', fit);
 
 // The first page stays covered until the globe is turning. On a slow line it opens anyway, with a still picture of the globe, and the live one takes over later
