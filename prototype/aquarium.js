@@ -55,7 +55,7 @@ diffuseColor.rgb=mix(vec3(.10,.46,.44),mix(vec3(.02,.24,.29),diffuseColor.rgb,sm
   }
   // Where the visitor's eye is. Beside a shark the camera swims on the outer side, turning with the channel, and trails a little when the shark darts off
   function place(view, from, dt) {
-    cam.fov = from.fov; cam.aspect = from.aspect; cam.updateProjectionMatrix(); e.setFromQuaternion(from.quaternion, 'YXZ');
+    cam.fov = from.fov; cam.aspect = from.aspect; { const v = from.view; if (v?.enabled) cam.setViewOffset(v.fullWidth, v.fullHeight, v.offsetX, v.offsetY, v.width, v.height); else cam.updateProjectionMatrix(); } e.setFromQuaternion(from.quaternion, 'YXZ');
     if (view === 'shark') { const o = swim.sharks[0], along = o.d - .7; ring(along, 0, a, t); const right = b.set(-t.z, 0, t.x), side = Math.min(3.6, o.spine[7].clone().sub(a).dot(right) + 2.5); ring(along, side, a); a.y = Math.max(o.spine[7].y + .12, 0); const to = Math.atan2(right.x, right.z); if (fresh) { eye.copy(a); base = to; fresh = false; } else { eye.addScaledVector(t, calm ? 0 : o.v * dt).lerp(a, 1 - Math.exp(-dt * 2.6)); base += Math.atan2(Math.sin(to - base), Math.cos(to - base)) * (1 - Math.exp(-dt * 2)); } if (Math.abs(eye.x) < 2.2 && eye.z > -5) eye.y = Math.max(eye.y, 2.95); cam.position.copy(eye); cam.rotation.set(e.x - .04, base + e.y, 0); }
     else { cam.position.copy(from.position).sub(HOME); cam.rotation.set(e.x, e.y, 0); } cam.updateMatrixWorld();
   }
